@@ -1,22 +1,43 @@
-/* The Tidewatch trim is decorative: no controls, labels, or focus targets. */
-.az-mast,
-.az-bottom-bar {
-  --az-hud-edge: #7793a380;
-  min-inline-size: 0;
-  border: 1px solid #4f65768c;
-  background:
-    linear-gradient(90deg, #293e4ae8, #192936f5 28%, #192936f5 72%, #293e4ae8),
-    #182735;
-  box-shadow: inset 0 2px 0 #c9dfdf17, inset 0 -2px 0 #070e16b3;
-  pointer-events: none;
+.az-mast,.az-bottom-bar {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  min-inline-size:0;
+  color:#f5f2e8;
+  position:relative;
+  white-space:nowrap;
+  background:#10181eea;
+  border:1px solid #96abb24a;
+  text-transform:uppercase;
+  font:700 .67rem/1.1 var(--az-mono, "SFMono-Regular", Consolas, monospace);
+  letter-spacing:.11em;
 }
-
 .az-mast {
-  block-size: clamp(22px, calc(var(--ark-height, 100vh) * .045), 36px);
-  border-block-end-color: var(--az-hud-edge);
+  min-block-size:clamp(30px,5.1cqh,52px);
+  padding-inline:clamp(8px,1.1cqi,17px);
 }
-
+.az-mast::after {
+  content:"";position:absolute;inset:auto 0 -1px auto;width:clamp(70px,10cqi,154px);height:1px;background:#e2ad50;
+}
+.az-mast-brand {display:flex;align-items:center;gap:clamp(9px,1.15cqi,17px);font:850 clamp(.88rem,1.75cqi,1.35rem)/1 var(--az-ui,system-ui);letter-spacing:.13em}
+.az-mast-brand i {
+  width:clamp(16px,2.15cqi,31px);aspect-ratio:1;display:inline-block;background:var(--az-amber,#e2ad50);
+  clip-path:polygon(0 100%,39% 0,59% 0,75% 42%,56% 42%,50% 23%,20% 100%,0 100%,31% 76%,81% 76%,62% 56%,81% 56%,100% 100%,31% 100%);
+}
+.az-mast-division {margin-inline-start:1.05rem;font:700 .62rem/1 var(--az-mono);color:#bbc9ca;letter-spacing:.12em;}
+.az-mast-context {color:#e2ad50;}
 .az-bottom-bar {
-  block-size: clamp(24px, calc(var(--ark-height, 100vh) * .054), 44px);
-  border-block-start-color: var(--az-hud-edge);
+  min-block-size:clamp(19px,3.4cqh,31px);padding-inline:clamp(8px,1.1cqi,17px);
+  font-size:.59rem;color:#d4dddd;pointer-events:none;
+}
+.az-bottom-bar span {display:inline-flex;align-items:center;gap:9px}
+.az-bottom-bar i {width:24px;height:6px;background:repeating-linear-gradient(128deg,#e2ad50 0 3px,transparent 3px 6px)}
+.az-trim-divider {width:1px;height:9px;background:#8ca8ac77;}
+@container ark-game (max-height:390px) {
+  .az-mast {min-block-size:29px}
+  .az-bottom-bar {min-block-size:17px}
+  .az-bottom-bar,.az-mast-context,.az-mast-division {font-size:.55rem}
+}
+@container ark-game (max-width:590px) {
+  .az-mast-division {display:none}
 }

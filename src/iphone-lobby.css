@@ -30,3 +30,25 @@
 @container ark-game (max-height: 500px) {
   .ark-shell { background-position: 56% 54%; }
 }
+
+/* Tactical styling shares the rotation-aware viewport and its mapped safe areas. */
+:root {
+  --az-ink:#111b23;
+  --az-sheet:#eeeae0;
+  --az-sheet-dim:#dcd9ce;
+  --az-amber:#e2ad50;
+  --az-ui:"Aptos Narrow","Arial Narrow","Avenir Next Condensed","Roboto Condensed",system-ui,sans-serif;
+  --az-mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
+.ark-shell[data-command-art="ready"] {
+  background-image:var(--az-command-backdrop);
+  background-position:53% 50%;
+}
+.ark-shell > .ark-atmosphere {
+  background:
+    linear-gradient(90deg,#0b111aee 1%,#0d161bda 19%,#13212a60 49%,#182a3420 78%,#0210198f 100%),
+    linear-gradient(0deg,#0e171ae8 0%,transparent 35%,transparent 75%,#101a22a0);
+}
+@container ark-game (max-height:455px) {
+  .ark-shell[data-command-art="ready"] {background-position:55% 54%}
+}

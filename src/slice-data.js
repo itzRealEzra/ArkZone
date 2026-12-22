@@ -12,7 +12,9 @@ export const OPERATORS = {
   beacon: {
     id: 'beacon', name: 'Far Lantern', role: 'Sharpshooter', description: 'Long reach and high single-target damage. Fragile under direct fire.',
     cost: 12, range: 222, radius: 16, damage: 57, attackInterval: 1.14, hp: 80, maxCopies: 3,
-    color: '#86d5ff', asset: 'assets/slice/operator-beacon.webp'
+    color: '#86d5ff', asset: 'assets/slice/operator-beacon.webp',
+    skill: { id: 'keelmark', name: 'Keelmark', description: 'For 5 seconds, precision fire deals 45% more damage.',
+      chargeTime: 9, duration: 5, damageMultiplier: 1.45 }
   },
   weaver: {
     id: 'weaver', name: 'Thread Ferry', role: 'Controller', description: 'Splashes damage and slows crowds inside the impact circle.',

@@ -17,3 +17,12 @@ app.innerHTML = `
 startTidewatch(app.querySelector('[data-live2d-stage]'));
 
 mountSliceFlow(app);
+
+// Resolve the generated background from the displayed project base (including GitHub Pages subpaths).
+const commandArt = new Image();
+commandArt.addEventListener('load', () => {
+  const shell = app.querySelector('.ark-shell');
+  shell.style.setProperty('--az-command-backdrop', 'url("' + commandArt.src + '")');
+  shell.dataset.commandArt = 'ready';
+}, { once: true });
+commandArt.src = new URL(import.meta.env.BASE_URL + 'assets/tactical/command-deck.webp', document.baseURI).href;

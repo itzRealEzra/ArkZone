@@ -1,35 +1,33 @@
-/* The empty stage reserves framing for licensed art; it renders nothing itself. */
-.az-lobby {
-  position: relative;
-  min-inline-size: 0;
-  min-block-size: 0;
+.az-lobby {position:relative;min-inline-size:0;min-block-size:0;isolation:isolate;}
+.az-character-halo {
+  position:absolute;pointer-events:none;inset:0 3% 0 42%;z-index:-1;
+  background:radial-gradient(ellipse at 51% 42%,#4a8b8e58,transparent 55%);
 }
-
-.az-showcase {
-  position: absolute;
-  inset-block: 0;
-  inset-inline: 42% 5%;
-  pointer-events: none;
+.az-character-halo::after {
+  content:"";position:absolute;inset:17% 4% 12% 11%;
+  background:
+    linear-gradient(90deg, #80bbba63 1px, transparent 1px) left top/21px 18px no-repeat,
+    linear-gradient(#80bbba63 1px, transparent 1px) left top/21px 18px no-repeat,
+    linear-gradient(90deg, transparent calc(100% - 1px), #80bbba63 0) right bottom/21px 18px no-repeat,
+    linear-gradient(transparent calc(100% - 1px), #80bbba63 0) right bottom/21px 18px no-repeat;
 }
-
-@container ark-game (max-width: 700px) {
-  .az-showcase { inset-inline: 40% 2%; }
+.az-showcase {position:absolute;inset-block:0;inset-inline:43% 4%;pointer-events:none;overflow:hidden}
+[data-live2d-stage] > canvas,[data-live2d-stage] > img {
+  display:block;position:absolute;inset:0;inline-size:100%;block-size:100%;pointer-events:none;
 }
-
-/* Render in logical (pre-rotation) pixels; make neither canvas nor fallback
-   alter layout, capture touch, or contribute intrinsic scroll dimensions. */
-[data-live2d-stage] {
-  overflow: hidden;
+[data-live2d-stage] > img {object-fit:contain}
+.az-portrait-caption {
+  position:absolute;right:clamp(3px,2.8cqi,43px);bottom:clamp(6px,3.5cqh,31px);
+  padding:6px 9px;border-right:3px solid #8fceca;pointer-events:none;
+  background:#101c20df;color:#edf2ed;text-align:right;text-transform:uppercase;
 }
-[data-live2d-stage] > canvas,
-[data-live2d-stage] > img {
-  display: block;
-  position: absolute;
-  inset: 0;
-  inline-size: 100%;
-  block-size: 100%;
-  pointer-events: none;
-}
-[data-live2d-stage] > img {
-  object-fit: contain;
+.az-portrait-caption span,.az-portrait-caption strong {display:block}
+.az-portrait-caption span {color:#9fcec8;font:750 .6rem/1.1 var(--az-mono);letter-spacing:.12em}
+.az-portrait-caption strong {margin-top:2px;font:850 .85rem/1 var(--az-ui);letter-spacing:.02em}
+.ark-layout[data-slice-phase]:not([data-slice-phase="lobby"]) :is(.az-character-halo,.az-portrait-caption,[data-live2d-stage]) {display:none;}
+@container ark-game (max-width:700px) {
+  .az-showcase {inset-inline:42% 1%}
+  .az-portrait-caption {right:3px;bottom:4px;padding:4px 5px}
+  .az-portrait-caption span {font-size:.48rem}
+  .az-portrait-caption strong {font-size:.65rem}
 }

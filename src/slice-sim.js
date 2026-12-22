@@ -33,6 +33,23 @@ function compileWave(groups, nPaths) {
     serial:j*100+i
   }))).sort((a,b) => a.at-b.at || a.serial-b.serial);
 }
+function summarizeWave(queue, paths, wave) {
+  const counts = new Map();
+  const routeCounts = paths.map(path => ({ routeId: path.id, count: 0 }));
+  for (const entry of queue) {
+    counts.set(entry.type, (counts.get(entry.type) ?? 0) + 1);
+    routeCounts[entry.route].count++;
+  }
+  const groups = [...counts].map(([type,count]) => Object.freeze({ type, count }));
+  const boss = counts.has('boss');
+  return Object.freeze({
+    wave, total: queue.length, groups: Object.freeze(groups),
+    routeCounts: Object.freeze(routeCounts.map(entry => Object.freeze(entry))),
+    boss, bossPhaseCount: boss ? 2 : 0,
+    firstSpawnAt: queue.at(0)?.at ?? 0,
+    lastSpawnAt: queue.at(-1)?.at ?? 0
+  });
+}
 const fixed = n => Math.round(n * 1e6) / 1e6;
 
 export function createSliceBattle({ mapId='harbor', difficultyId='standard', rosterIds=Object.keys(OPERATORS) }={}) {
@@ -42,6 +59,9 @@ export function createSliceBattle({ mapId='harbor', difficultyId='standard', ros
   if(!Array.isArray(rosterIds) || !rosterIds.length || new Set(rosterIds).size!==rosterIds.length ||
       rosterIds.some(id=>!Object.hasOwn(OPERATORS,id))) throw new RangeError('Choose at least one known, unique operator.');
   const paths=map.paths.map(preparePath);
+  const waveQueues=map.waves.map(groups=>compileWave(groups,paths.length));
+  // The preview and real queue share one schedule, so intel never goes stale after tuning.
+  const waveIntel=waveQueues.map((schedule,i)=>summarizeWave(schedule,paths,i+1));
   const state={
     phase:'prepare',mapId,difficultyId,rosterIds:[...rosterIds],
     dp:tuning.startDp,maxDp:tuning.maxDp,dpRate:tuning.dpRate,
@@ -84,7 +104,7 @@ export function createSliceBattle({ mapId='harbor', difficultyId='standard', ros
     state.dp=fixed(state.dp-op.cost);
     state.stats.spent+=op.cost;
     state.units.push({ id,operatorId:opId,x,y,radius:op.radius,range:op.range,spent:op.cost,cost:op.cost,
-      maxHp:op.hp,hp:op.hp,cooldown:.34 });
+      maxHp:op.hp,hp:op.hp,cooldown:.34,skillCharge:0,skillRemaining:0 });
     event('deploy',{ unitId:id,operatorId:opId,x,y });
     return { ok:true,unitId:id };
   }
@@ -99,9 +119,38 @@ export function createSliceBattle({ mapId='harbor', difficultyId='standard', ros
     event('retreat',{ unitId:u.id,operatorId:u.operatorId,x:u.x,y:u.y,refund });
     return { ok:true,refund,unitId:u.id };
   }
+  function previewWave(wave=state.wave) {
+    return Number.isInteger(wave) && wave>0 && wave<=waveIntel.length ? waveIntel[wave-1] : null;
+  }
+  function activateSkill(unitId) {
+    if(state.phase!=='wave') return reject('phase','Keelmark requires an active wave.');
+    const u=state.units.find(candidate=>candidate.id===unitId);
+    if(!u) return reject('unit','Choose a deployed operator.');
+    const skill=OPERATORS[u.operatorId].skill;
+    if(!skill) return reject('skill','This operator does not have a charged skill.');
+    if(u.skillRemaining>EPS) return reject('active','Keelmark is already firing.');
+    if(u.skillCharge+EPS<1) return reject('charge','Keelmark is still charging.');
+    u.skillCharge=0;
+    u.skillRemaining=skill.duration;
+    event('skill-start',{ unitId:u.id,operatorId:u.operatorId,skillId:skill.id,
+      x:u.x,y:u.y,duration:skill.duration });
+    return { ok:true,unitId:u.id,skillId:skill.id,duration:skill.duration };
+  }
+  function updateSkill(u,op) {
+    if(!op.skill) return;
+    if(u.skillRemaining>EPS) {
+      u.skillRemaining=Math.max(0,u.skillRemaining-STEP);
+      if(u.skillRemaining<=EPS) {
+        u.skillRemaining=0;
+        event('skill-end',{ unitId:u.id,operatorId:u.operatorId,skillId:op.skill.id,x:u.x,y:u.y });
+      }
+    } else {
+      u.skillCharge=Math.min(1,u.skillCharge+STEP/op.skill.chargeTime);
+    }
+  }
   function startWave() {
     if(state.phase!=='prepare') return reject('phase','The next wave cannot start yet.');
-    queue=compileWave(map.waves[state.wave-1],paths.length);
+    queue=[...waveQueues[state.wave-1]];
     waveTime=0;
     accumulator=0;
     state.waveSpawned=0;
@@ -134,9 +183,14 @@ export function createSliceBattle({ mapId='harbor', difficultyId='standard', ros
   }
   function strike(u, victim, spec) {
     const enemies=spec.splash ? state.enemies.filter(e=>e.hp>0 && range2(e.x,e.y,victim.x,victim.y)<=spec.splash**2) : [victim];
+    const skill=u.skillRemaining>EPS ? spec.skill : null;
+    const multiplier=skill?.damageMultiplier ?? 1;
+    let directDamage=0;
     for(const e of enemies) {
       const armor=e.type==='boss'&&e.phase===2 ? .8 : 1;
-      e.hp=fixed(Math.max(0,e.hp-spec.damage*armor*(e===victim ? 1 : .82)));
+      const before=e.hp;
+      e.hp=fixed(Math.max(0,e.hp-spec.damage*multiplier*armor*(e===victim ? 1 : .82)));
+      if(e===victim) directDamage=fixed(before-e.hp);
       if(spec.slowTime) {
         e.slowRemaining=e.type==='boss' ? spec.slowTime*.7 : spec.slowTime;
         e.slowFactor=e.type==='boss' ? .81 : spec.slowFactor;
@@ -149,7 +203,7 @@ export function createSliceBattle({ mapId='harbor', difficultyId='standard', ros
       }
     }
     event('shot',{ unitId:u.id,operatorId:u.operatorId,x:u.x,y:u.y,targetX:victim.x,targetY:victim.y,
-      enemyId:victim.id,splash:spec.splash||0 });
+      enemyId:victim.id,splash:spec.splash||0,damage:directDamage,skillId:skill?.id??null });
   }
   function bossPulse() {
     const boss=state.enemies.find(e=>e.type==='boss'&&e.hp>0);
@@ -197,11 +251,12 @@ export function createSliceBattle({ mapId='harbor', difficultyId='standard', ros
     while(queue.length&&queue[0].at<=waveTime+EPS) spawn(queue.shift());
     bossPulse();
     for(const u of state.units) {
+      const spec=OPERATORS[u.operatorId];
+      updateSkill(u,spec);
       u.cooldown=Math.max(0,u.cooldown-STEP);
       if(u.cooldown>EPS) continue;
       const victim=target(u);
       if(!victim) continue;
-      const spec=OPERATORS[u.operatorId];
       strike(u,victim,spec);
       u.cooldown=spec.attackInterval;
     }
@@ -245,7 +300,10 @@ export function createSliceBattle({ mapId='harbor', difficultyId='standard', ros
     state.waveSpawned=0;
     state.waveTotal=0;
     state.dp=fixed(Math.min(state.maxDp,state.dp+tuning.breakDp));
-    for(const u of state.units) u.hp=Math.min(u.maxHp,u.hp+12);
+    for(const u of state.units) {
+      u.hp=Math.min(u.maxHp,u.hp+12);
+      u.skillRemaining=0;
+    }
   }
   function tick(dt) {
     if(state.phase!=='wave'||!Number.isFinite(dt)||dt<=0) return state;
@@ -258,5 +316,5 @@ export function createSliceBattle({ mapId='harbor', difficultyId='standard', ros
     if(state.phase!=='wave') accumulator=0;
     return state;
   }
-  return { state,placement,deploy,retreat,startWave,tick };
+  return { state,placement,deploy,retreat,previewWave,activateSkill,startWave,tick };
 }

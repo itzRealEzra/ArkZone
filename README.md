@@ -1,11 +1,13 @@
 # ArkZone
 
-ArkZone is a landscape-first tower defense game. [Play on GitHub Pages](https://itzrealezra.github.io/ArkZone/).
+ArkZone is a landscape-first tower-defense game. [Play on GitHub Pages](https://itzrealezra.github.io/ArkZone/).
 
-Choose **Play**, select your squad, then pick Lantern Quay or Twin Sluices and a difficulty. During battle, select an operator, tap or click clear ground to preview its attack range, then confirm **Deploy**. Start each wave when ready. Tap a deployed operator to inspect it or retreat. Hold the relay and stop Harbormaw before it reaches the gate.
+Choose **Play**, assemble your squad, and select a map and difficulty. Before you launch a wave, the intel strip shows the incoming enemy count and the number of routes. In battle, select an operator and click or tap open ground to preview its circular range; **Deploy** confirms the position. Tap a deployed ally to inspect or retreat. **Pause** and **Resume** stop and restart the battle clock, and **1× / 2×** change its speed.
 
-The animated Tidewatch lobby uses layered Three.js art with a Canvas 2D fallback. Phones keep a landscape game layout inside the page, including when the browser is upright. This is not a Live2D Cubism model.
+Deploy Far Lantern and select them during a wave to see **Keelmark**. It charges during active combat and briefly boosts Far Lantern's damage when triggered. Protect the relay across four waves and stop Harbormaw before it reaches the gate.
+
+The animated Tidewatch lobby uses Three.js with Canvas 2D and static fallbacks. The game keeps a landscape layout within upright phone browsers; it does not rotate the browser itself. This is not a Cubism model.
 
 ## Develop locally
 
-Use Node.js 22+ and run `npm ci`, then `npm run dev`. Run `npm run build` to produce a static `dist/` folder. GitHub Pages serves the checked-in static release from `main:/docs`.
+Use Node.js 22+. Run `npm ci`, then `npm run dev`. Run `npm test` for game rules and simulation checks. Run `npm run build`, then `npm run test:build` to check the static build. GitHub Pages serves the checked-in release from `main:/docs`.

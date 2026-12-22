@@ -10,6 +10,8 @@ const html = value => String(value ?? '').replace(/[&<>"']/g, s => ({
   '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
 })[s]);
 const lookup = (catalog,id) => Object.hasOwn(catalog,id) && catalog[id];
+const art = ref => html(new URL(import.meta.env.BASE_URL + ref,document.baseURI).href);
+const opNumber = i => String(i+1).padStart(2,'0');
 
 function mapChart(map) {
   const routes = map.paths.map((path,i) => {
@@ -29,23 +31,37 @@ function mapChart(map) {
 }
 
 function rosterMarkup(chosen) {
-  return Object.values(OPERATORS).map(o => `<button class="az-flow-card" type="button" data-choice="operator" data-id="${html(o.id)}" aria-pressed="${chosen.has(o.id)}">
-    <span class="az-flow-kind">${html(signals[o.id] || o.role)}</span>
-    <strong>${html(o.name)}</strong>
-    <span class="az-flow-role">${html(o.role)}</span>
+  return Object.values(OPERATORS).map((o,i) => `<button class="az-flow-card az-flow-operator" type="button" data-choice="operator" data-id="${html(o.id)}" aria-pressed="${chosen.has(o.id)}">
+    <span class="az-operator-head"><img src="${art(o.asset)}" alt="" draggable="false"><span class="az-operator-headtext">
+      <span class="az-flow-kind">${opNumber(i)} / ${html(signals[o.id] || o.role)}</span>
+      <strong>${html(o.name)}</strong><span class="az-flow-role">${html(o.role)}</span>
+    </span></span>
     <span class="az-flow-copy">${html(o.description)}</span>
     <span class="az-flow-metrics"><span>${fmt(o.cost)} DP</span><span>${fmt(o.range)} range</span></span>
   </button>`).join('');
 }
+function mapBrief(m) {
+  if (!m) return '';
+  return `<div class="az-map-plot" aria-hidden="true">
+      <img src="${art(m.asset)}" alt="" draggable="false">${mapChart(m)}
+    </div>
+    <div class="az-map-text">
+      <span class="az-flow-kind">Selected operation</span>
+      <h2>${html(m.name)}</h2><p>${html(m.description)}</p>
+      <span class="az-flow-metrics"><span>${m.paths.length} ${m.paths.length === 1 ? 'route' : 'routes'}</span><span>${fmt(m.waveCount)} waves</span></span>
+    </div>`;
+}
 function mapMarkup(chosen) {
-  return Object.values(MAPS).map(m => `<button class="az-flow-card az-flow-map" type="button" data-choice="map" data-id="${html(m.id)}" aria-pressed="${chosen === m.id}">
-    ${mapChart(m)}<span class="az-flow-map-info"><strong>${html(m.name)}</strong>
-    <span class="az-flow-copy">${html(m.description)}</span>
-    <span class="az-flow-metrics"><span>${m.paths.length} ${m.paths.length === 1 ? 'route' : 'routes'}</span><span>${fmt(m.waveCount)} waves</span></span></span>
-  </button>`).join('');
+  return `<div class="az-map-rail" role="group" aria-label="Available operations">${Object.values(MAPS).map((m,i) =>
+    `<button class="az-flow-card az-flow-map" type="button" data-choice="map" data-id="${html(m.id)}" aria-pressed="${chosen === m.id}">
+      <span class="az-flow-kind">Sector ${opNumber(i)}</span><strong>${html(m.name)}</strong>
+      <span class="az-flow-metrics"><span>${m.paths.length} ${m.paths.length === 1 ? 'route' : 'routes'}</span></span>
+    </button>`).join('')}</div>
+    <div class="az-map-brief" data-map-brief aria-live="polite">${mapBrief(MAPS[chosen])}</div>`;
 }
 function difficultyMarkup(chosen) {
-  return Object.values(DIFFICULTIES).map(d => `<button class="az-flow-card az-flow-difficulty" type="button" data-choice="difficulty" data-id="${html(d.id)}" aria-pressed="${chosen === d.id}">
+  return Object.values(DIFFICULTIES).map((d,i) => `<button class="az-flow-card az-flow-difficulty" type="button" data-choice="difficulty" data-id="${html(d.id)}" aria-pressed="${chosen === d.id}">
+    <span class="az-flow-kind">Threat tier ${opNumber(i)}</span>
     <strong>${html(d.name)}</strong><span class="az-flow-copy">${html(d.description)}</span>
     <span class="az-flow-metrics"><span>${fmt(d.startDp)} starting DP</span><span>${fmt(d.maxIntegrity)} integrity</span><span>${fmt(d.unitCap)} field slots</span></span>
   </button>`).join('');
@@ -74,11 +90,17 @@ export function mountSliceFlow(app, { mountBattle = mountSliceBattle } = {}) {
     state.phase = phase;
     layout.dataset.slicePhase = phase;
     lobby.setAttribute('aria-label', phase === 'battle' ? 'ArkZone battle' : 'ArkZone lobby');
+    const contextLabel = layout.querySelector('[data-command-context]');
+    if (contextLabel) contextLabel.textContent = phase === 'lobby' ? 'COMMAND DECK' : 'MISSION PREPARATION';
     if (phase === 'lobby') {
       current.innerHTML = `<section class="az-flow-launch" aria-label="Start a defense">
-        <span class="az-flow-kicker">Tidewatch Division</span>
-        <h1>ArkZone</h1><p>Hold the harbor.</p>
-        <button type="button" data-flow="play" class="az-flow-primary">Play</button>
+        <span class="az-flow-kicker">Field command / Coastal defense</span>
+        <h1>Hold the<br>harbor.</h1>
+        <button type="button" data-flow="play" class="az-flow-primary az-lobby-action" aria-label="Play">
+          <span class="az-action-serial" aria-hidden="true">01</span>
+          <span class="az-action-label"><strong>Play</strong><span>Field operations</span></span><i aria-hidden="true"></i>
+        </button>
+        <p class="az-launch-count">${Object.keys(MAPS).length} maps · ${Object.keys(OPERATORS).length} playable operators</p>
       </section>`;
       if (moveFocus) current.querySelector('button').focus({preventScroll:true});
       return;
@@ -150,7 +172,10 @@ export function mountSliceFlow(app, { mountBattle = mountSliceBattle } = {}) {
       current.querySelector('[data-flow-context]').textContent = `${state.roster.size} selected`;
       current.querySelector('[data-flow="next"]').disabled = !state.roster.size;
     } else if (choice === state.phase && lookup(choice === 'map' ? MAPS : DIFFICULTIES,id)) {
-      if (choice === 'map') state.mapId=id; else state.difficultyId=id;
+      if (choice === 'map') {
+        state.mapId = id;
+        current.querySelector('[data-map-brief]').innerHTML = mapBrief(MAPS[id]);
+      } else state.difficultyId = id;
       for (const card of current.querySelectorAll('[data-choice]')) card.setAttribute('aria-pressed', String(card === b));
     }
   }
