@@ -1,60 +1,6 @@
 /* ArkZone controls stay in the device's natural orientation. */
 .az-showcase .az-plate { z-index: 2; }
 
-.ark-orientation,
-.ark-orientation[hidden] {
-  display: none;
-}
-
-@media (orientation: portrait) and (max-width: 760px) and (any-pointer: coarse) {
-  .ark-orientation:not([hidden]) {
-    position: fixed;
-    z-index: 6;
-    left: 50%;
-    top: 50%;
-    width: min(340px, calc(100vw - 32px));
-    transform: translate(-50%, -50%);
-    display: grid;
-    gap: 10px;
-    padding: 17px 18px 14px;
-    color: #f5f0e4;
-    background: linear-gradient(132deg, #172a37 0%, #101c29 69%);
-    border: 1px solid #6b7c84;
-    border-block-start: 3px solid #ffc786;
-    border-radius: 5px;
-    box-shadow: 0 12px 27px #030a12b0;
-    font-size: 14px;
-    line-height: 1.42;
-  }
-
-  .ark-orientation strong {
-    display: block;
-    margin-block-end: 4px;
-    color: #ffc786;
-    font-size: 17px;
-    letter-spacing: .005em;
-  }
-
-  .ark-orientation p { margin: 0; }
-
-  .ark-orientation [data-dismiss-rotate] {
-    justify-self: stretch;
-    min-height: 44px;
-    padding: 7px 12px;
-    color: #fff3de;
-    background: #243643;
-    border: 1px solid #779099;
-    border-radius: 3px;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    touch-action: manipulation;
-  }
-
-  .ark-orientation [data-dismiss-rotate]:hover { background: #354957; }
-  .ark-orientation [data-dismiss-rotate]:focus-visible { outline-offset: 2px; }
-}
-
 /* Compact mobile landscape: keep the full scene in reach before the first scroll.
    The safe area lives on the outer layout; don't pay for the bottom inset twice. */
 @media (orientation: landscape) and (max-height: 500px) {

@@ -145,7 +145,7 @@ async function syntheticGuard(page, selector) {
   const mark = name => result.checks.push(name);
   try {
     await page.goto(address,{waitUntil:'networkidle'});
-    const orientation = page.locator('.ark-orientation');
+    const orientation = page.locator('#ark-orientation-lock');
     await orientation.waitFor();
     await viewport(page,390);
     await orientation.waitFor({state:'hidden'});

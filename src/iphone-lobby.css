@@ -161,15 +161,35 @@
   .ark-dock__icon, .ark-dock__journal { width: 23px; height: 23px; }
 }
 
-@media (orientation: portrait) and (max-width: 760px) and (any-pointer: coarse) {
-  .ark-orientation:not([hidden]) {
-    --az-hint-left: max(14px, var(--ark-safe-left, env(safe-area-inset-left, 0px)));
-    --az-hint-right: max(14px, var(--ark-safe-right, env(safe-area-inset-right, 0px)));
-    --az-hint-top: var(--ark-safe-top, env(safe-area-inset-top, 0px));
-    --az-hint-bottom: var(--ark-safe-bottom, env(safe-area-inset-bottom, 0px));
-    width: min(340px, calc(100% - var(--az-hint-left) - var(--az-hint-right)));
-    left: calc((100% + var(--az-hint-left) - var(--az-hint-right)) / 2);
-    top: calc((var(--ark-height, 100svh) + var(--az-hint-top) - var(--az-hint-bottom)) / 2);
+/* Smaller landscape phone chrome, not a scaled coordinate space. */
+@media (orientation: landscape) and (max-height: 460px) and (any-pointer: coarse) {
+  .ark-layout > .az-mast { min-height: 45px; padding-block: 0; padding-inline: 8px; }
+  .az-mast__brand, .az-mast__operator { gap: 6px; }
+  .az-mast__symbol--brand { width: 29px; height: 29px; }
+  .az-mast__symbol--gear { width: 23px; height: 23px; }
+  .az-mast__word { font-size: 14px; }
+
+  .ark-layout > .az-lobby {
+    padding-block: clamp(5px, 1.3vh, 8px);
+    padding-inline: clamp(7px, 2.7vw, 25px);
+    row-gap: 4px;
   }
-  .ark-shell[hidden] ~ .ark-orientation { display: none; }
+  .az-kicker { margin-bottom: 4px; }
+  .az-intro h1 {
+    font-size: clamp(30px, 6.8vw, 59px);
+    font-size: clamp(27px, 18.5cqi, 59px);
+    margin-bottom: 5px;
+  }
+
+  .az-dispatch { width: min(216px, 100%); }
+  .az-dispatch-primary { min-height: 44px; gap: 6px; padding: 4px 8px; }
+  .az-dispatch-icon { width: 22px; }
+  .az-dispatch-text strong { font-size: clamp(16px, 2.35vw, 19px); }
+  .az-dispatch-secondary { font-size: 12px; }
+
+  .az-plate { padding: 4px 8px; }
+  .az-plate strong { font-size: clamp(16px, 2.3vw, 19px); }
+  .ark-dock .ark-dock__button { min-height: 44px; gap: 3px; }
+  .ark-dock__icon, .ark-dock__journal { width: 20px; height: 20px; }
+  .ark-dock__label { font-size: clamp(10px, 1.54vw, 12px); }
 }

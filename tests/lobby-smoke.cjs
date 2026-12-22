@@ -25,8 +25,11 @@ async function smoke(browser, {name, ...opts}) {
  page.on('response',r=>{ if(r.status()>=400 && !new URL(r.url()).pathname.endsWith('/favicon.ico'))result.errors.push(r.status()+' '+r.url()); });
  try {
   await page.goto(base, {waitUntil:'networkidle',timeout:20000});
-  const rotate=page.locator('[data-dismiss-rotate]');
-  if(await rotate.isVisible())await activate(rotate); // V2 retains portrait via dismissible guidance.
+  const rotate=page.locator('#ark-orientation-lock');
+  if(await rotate.isVisible()){
+   await page.setViewportSize({width:opts.viewport.height,height:opts.viewport.width});
+   await rotate.waitFor({state:'hidden'});
+  }
   const headline = page.getByRole('heading',{name:/^arkzone$/i,level:1});
   await headline.waitFor({state:'visible',timeout:5000});
   result.passed.push('visible ARKZONE headline');

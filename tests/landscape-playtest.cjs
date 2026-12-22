@@ -119,16 +119,15 @@ async function test(browser,{name,native,portrait,...profile}) {
  }
  try{
   await page.goto(base,{waitUntil:'networkidle',timeout:25000});
-  await heading().waitFor({state:'visible'});
-  const rotate=page.locator('[data-dismiss-rotate]');
+  const rotate=page.locator('#ark-orientation-lock');
   if(portrait){
    await rotate.waitFor({state:'visible'});await save('rotate-guidance');
-   await act(rotate);await rotate.waitFor({state:'hidden'});
+   await page.setViewportSize({width:profile.viewport.height,height:profile.viewport.width});await rotate.waitFor({state:'hidden'});
    await heading().waitFor({state:'visible'});
    await page.locator(shell).click({trial:true});
-   pass('portrait guidance offered and dismissed; lobby controls regain pointer access');
+   pass('portrait gate shown; rotating resumes lobby pointer access');
   }else{
-   assert(!await rotate.isVisible(),'unexpected orientation warning in landscape');
+   assert(!await rotate.isVisible(),'unexpected orientation gate in landscape');await heading().waitFor({state:'visible'});
    result.lobbyGeometry=await layout(['h1','main button','nav button']);
    pass('landscape headline and all lobby actions fit and are unobstructed');
   }

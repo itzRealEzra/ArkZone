@@ -2,9 +2,10 @@ import {createBattle,SLOTS} from './battle-game.js';
 import {mountStage} from './battle-stage.js';
 import './battle-ui.css';
 
-export function mountPlaytest(host,onExit,decorate){
+export function mountPlaytest(host,onExit,{paused:initiallyPaused=false}={}){
  const view=document.createElement('main');
  view.id='ark-battle';view.dataset.phase='prepare';
+ view.dataset.paused=String(Boolean(initiallyPaused));
  view.setAttribute('aria-label','Breakwater Training');
  view.innerHTML=`<header class="ark-battle-top">
    <button type="button" data-battle-action="exit" class="ark-battle-back">Back to lobby</button>
@@ -17,7 +18,7 @@ export function mountPlaytest(host,onExit,decorate){
  </div></footer>`;
  host.append(view); const field=view.querySelector('#ark-stage');
  const render=mountStage(field);
- let stopped=false,t0=performance.now(),last=t0,raf,visibleKey='';
+ let stopped=false,paused=Boolean(initiallyPaused),elapsed=0,last=null,raf=0,visibleKey='';
  const game=createBattle(e=>render.emit(e));
  const slots=view.querySelector('.ark-battle-slots');
  const pads=SLOTS.map((p,i)=>{
@@ -41,25 +42,53 @@ export function mountPlaytest(host,onExit,decorate){
   launch.disabled=s.phase!=='prepare';launch.textContent=s.phase==='active'?'Wave in progress':'Launch wave '+s.wave;
   retry.hidden=!done;result.hidden=!done;result.firstElementChild.textContent=s.phase==='victory'?'Breakwater secured':'Breakwater breached';
  }
+ function plan(){
+   if(!raf&&!paused&&!stopped&&!document.hidden)raf=requestAnimationFrame(frame);
+ }
+ function halt(){
+   if(raf)cancelAnimationFrame(raf);
+   raf=0;last=null;
+ }
  function frame(now){
-   if(stopped)return;
-   const dt=Math.min(.055,Math.max(0,(now-last)/1000));last=now;
-   game.tick(dt);render.draw(game.state,(now-t0)/1000,dt);paint();raf=requestAnimationFrame(frame);
+   raf=0;
+   if(stopped||paused||document.hidden)return;
+   // Advance both timers by the same active-time delta. Portrait and background
+   // wall time must not affect spawns, charge, recoil, or animation phase.
+   const dt=last===null?0:Math.min(.055,Math.max(0,(now-last)/1000));
+   last=now;elapsed+=dt;
+   game.tick(dt);render.draw(game.state,elapsed,dt);paint();plan();
+ }
+ function setPaused(value){
+   const next=Boolean(value);
+   if(stopped||next===paused)return;
+   paused=next;view.dataset.paused=String(paused);
+   if(paused)halt();else plan();
+ }
+ function pageVisibility(){
+   if(document.hidden)halt();else plan();
  }
  view.addEventListener('click',e=>{
+   if(stopped||paused)return;
    const b=e.target instanceof Element?e.target.closest('button'):null;if(!b||b.disabled)return;
    if(b.hasAttribute('data-battle-slot'))game.select(Number(b.dataset.battleSlot));
    switch(b.dataset.battleAction){
     case 'exit':onExit();return;
     case 'deploy':game.deploy();break;
     case 'launch':game.start();break;
-    case 'retry':game.reset();t0=performance.now();break;
+    case 'retry':game.reset();elapsed=0;last=null;break;
    }
    paint();
  });
- const keyHandler=e=>{if(e.key==='Escape'&&!e.repeat){onExit();e.preventDefault()}};
+ const keyHandler=e=>{if(!paused&&!stopped&&e.key==='Escape'&&!e.repeat){onExit();e.preventDefault()}};
  window.addEventListener('keydown',keyHandler);
- paint();raf=requestAnimationFrame(frame);
- return {destroy(){if(stopped)return;stopped=true;cancelAnimationFrame(raf);window.removeEventListener('keydown',keyHandler);render.destroy();view.remove();}};
+ document.addEventListener('visibilitychange',pageVisibility);
+ paint();plan();
+ return {setPaused,destroy(){
+   if(stopped)return;
+   stopped=true;halt();
+   window.removeEventListener('keydown',keyHandler);
+   document.removeEventListener('visibilitychange',pageVisibility);
+   render.destroy();view.remove();
+ }};
 }
 

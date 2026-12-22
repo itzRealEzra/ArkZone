@@ -70,7 +70,7 @@ async function assertFit(page,profile,selectors,label,{fitReach=true,internals=f
  for(const t of metric.targets){
   assert(t.left>=safe.left-1&&t.right<=v.visualWidth-safe.right+1&&t.top>=safe.top-1&&t.bottom<=v.visualHeight-safe.bottom+1,
    label+' clipped or in the notch/home indicator: '+JSON.stringify(t));
-  if(fitReach&&t.enabled&&t.control)assert(t.hit,label+' covered/unreachable: '+JSON.stringify(t));
+  if(t.control){assert(t.width>=43.9&&t.height>=43.9,label+' touch target below 44px: '+JSON.stringify(t));if(fitReach&&t.enabled)assert(t.hit,label+' covered/unreachable: '+JSON.stringify(t));}
  }
  return metric;
 }
@@ -122,14 +122,14 @@ async function run(browser,profile){
   if(portrait)await page.setViewportSize({width:height,height:width});
   await page.goto(visit.href,{waitUntil:'networkidle'});
   const before=await historyProbe();
-  await head.waitFor();
   if(portrait){
-   const guidance=page.locator('.ark-orientation [data-dismiss-rotate]');
+   const guidance=page.locator('#ark-orientation-lock');
    await guidance.waitFor();await save('portrait-guidance');
    await page.setViewportSize({width,height});
    await guidance.waitFor({state:'hidden'});await head.waitFor();
-   pass('real viewport rotates from portrait prompt to landscape lobby without reload controls');
+   pass('real viewport rotates from the mandatory portrait gate to landscape without reload');
   }
+  await head.waitFor();
   const expectMode=process.env.ARK_TEST_IPHONE_NATIVE==='1'?'threejs':'canvas2d';
   const lobbyCanvas=page.locator('.az-showcase canvas[data-renderer]');
   await lobbyCanvas.waitFor({state:'visible'});

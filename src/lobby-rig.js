@@ -189,25 +189,27 @@ function group2D(images) {
   };
 }
 
-export function mountLobbyRig(host) {
-  if (!(host instanceof HTMLElement)) return { destroy() {} };
+export function mountLobbyRig(host, { paused: initiallyPaused = false } = {}) {
+  if (!(host instanceof HTMLElement)) return { setPaused() {}, destroy() {} };
   const placeholder = host.querySelector('img.az-operator');
   const plate = host.querySelector('figcaption');
   const previousOpacity = placeholder?.style.opacity ?? '';
   const previousZ = plate?.style.zIndex ?? '';
   const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
   let backend, blockingNative = false, images, partSizes, disposed = false;
-  let w = 0, h = 0, dpr = 0, raf = 0;
+  let paused = Boolean(initiallyPaused);
+  let w = 0, h = 0, dpr = 0, raf = 0, viewWatch = 0;
   let previous = 0, elapsed = 0, nextBlink = 2.25, shutUntil = 0;
   let pendingPointer = { x: 0, y: 0 }, gaze = { x: 0, y: 0 };
   host.dataset.rigState = 'loading';
+  host.dataset.rigPaused = String(paused);
 
   function allowsMotion() {
     const preference = document.documentElement.dataset.motion;
     return preference ? preference !== 'off' : !motionPreference.matches;
   }
   function plan() {
-    if (!raf && backend && !disposed && !document.hidden) raf = requestAnimationFrame(tick);
+    if (!raf && backend && !paused && !disposed && !document.hidden) raf = requestAnimationFrame(tick);
   }
   function contextLost(event) {
     event.preventDefault();
@@ -221,6 +223,7 @@ export function mountLobbyRig(host) {
       backend.destroy();
       backend = null;
     }
+    if (paused || document.hidden) return;
     if (!blockingNative) {
       try { backend = groupThree(images); } catch { blockingNative = true; }
     }
@@ -234,7 +237,7 @@ export function mountLobbyRig(host) {
   }
   function tick(now) {
     raf = 0;
-    if (!backend || document.hidden) return;
+    if (!backend || paused || disposed || document.hidden) return;
     // A suspended or throttled tab must not resume with a jump in the pose.
     const dt = previous ? Math.min(.05, (now - previous) / 1000) : 0;
     previous = now;
@@ -275,7 +278,7 @@ export function mountLobbyRig(host) {
     if (animate) plan(); else previous = 0;
   }
   function aim(event) {
-    if (!backend || event.pointerType === 'touch' || !allowsMotion()) return;
+    if (!backend || paused || document.hidden || event.pointerType === 'touch' || !allowsMotion()) return;
     const rect = host.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     const x = (event.clientX - rect.left) / rect.width;
@@ -287,7 +290,7 @@ export function mountLobbyRig(host) {
   // Some WebKit orientation paths can miss the final observer notification.
   // Verify geometry with a cheap watchdog without animating reduced-motion art.
   function verifyViewport() {
-    if (!backend || disposed || document.hidden) return;
+    if (!backend || paused || disposed || document.hidden) return;
     const box = host.getBoundingClientRect();
     const nextW = Math.round(box.width), nextH = Math.round(box.height);
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -297,8 +300,28 @@ export function mountLobbyRig(host) {
       tick(performance.now());
     }
   }
-  const viewWatch = window.setInterval(verifyViewport, 125);
-  function pageVisibility() { previous = 0; if (document.hidden) clearAim(); else plan(); }
+  function halt() {
+    if (raf) cancelAnimationFrame(raf);
+    if (viewWatch) window.clearInterval(viewWatch);
+    raf = 0; viewWatch = 0; previous = 0;
+    clearAim();
+  }
+  function awaken() {
+    if (paused || disposed || document.hidden) return;
+    if (!viewWatch) viewWatch = window.setInterval(verifyViewport, 125);
+    if (!backend && images) swapBackend();
+    else plan();
+  }
+  function setPaused(value) {
+    const next = Boolean(value);
+    if (disposed || next === paused) return;
+    paused = next;
+    host.dataset.rigPaused = String(paused);
+    if (paused) halt(); else awaken();
+  }
+  function pageVisibility() {
+    if (document.hidden) halt(); else awaken();
+  }
   const resize = new ResizeObserver(plan);
   resize.observe(host);
   const motion = new MutationObserver(() => { previous = 0; clearAim(); plan(); });
@@ -310,19 +333,20 @@ export function mountLobbyRig(host) {
   window.addEventListener('arkzoneviewportchange', plan);
   window.visualViewport?.addEventListener('resize',plan,{passive:true});
   document.addEventListener('visibilitychange', pageVisibility);
+  awaken();
   Promise.all(['body', 'head', 'blink', 'scarf'].map(loadPart)).then(([body, head, blink, scarf]) => {
     if (disposed) return;
     images = { body, head, blink, scarf };
     partSizes = Object.fromEntries(Object.keys(REGISTRATION).map(name => [name, partRect(REGISTRATION[name], images[name])]));
-    swapBackend();
+    awaken();
   }).catch(() => { if (!disposed) host.dataset.rigState = 'image-fallback'; });
 
   return {
+    setPaused,
     destroy() {
       if (disposed) return;
       disposed = true;
-      cancelAnimationFrame(raf);
-      window.clearInterval(viewWatch);
+      halt();
       resize.disconnect(); motion.disconnect();
       motionPreference.removeEventListener('change', plan);
       window.removeEventListener('pointermove', aim);
@@ -336,6 +360,7 @@ export function mountLobbyRig(host) {
       if (placeholder) placeholder.style.opacity = previousOpacity;
       if (plate) plate.style.zIndex = previousZ;
       delete host.dataset.rigState;
+      delete host.dataset.rigPaused;
     },
   };
 }

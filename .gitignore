@@ -7,3 +7,5 @@ artifacts/qa/
 tests/evidence/
 tests/landscape-evidence/
 tests/iphone-evidence/
+
+tests/orientation-evidence/

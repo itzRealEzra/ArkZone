@@ -214,3 +214,57 @@ html:has(#ark-battle), body:has(#ark-battle) {
     flex: 1 1 auto;
   }
 }
+
+/* Compact iPhone/touch landscape chrome. Keep invisible hit area at 44px. */
+@media (orientation: landscape) and (max-height: 490px) and (any-pointer: coarse) {
+  #ark-battle {
+    --ark-battle-gap: 3px;
+    --ark-battle-reserved: 98px;
+    --ark-battle-top-inset: max(3px, var(--ark-safe-top, env(safe-area-inset-top, 0px)));
+    --ark-battle-bottom-inset: max(3px, var(--ark-safe-bottom, env(safe-area-inset-bottom, 0px)));
+  }
+
+  #ark-battle .ark-battle-top,
+  #ark-battle .ark-battle-controls {
+    gap: 7px;
+  }
+
+  #ark-battle .ark-battle-title h1 {
+    font-size: clamp(15px, 2.5vw, 18px);
+  }
+
+  #ark-battle .ark-battle-meters span {
+    line-height: 1;
+    padding-block: 3px;
+  }
+
+  #ark-battle .ark-battle-meters b { font-size: 13px; }
+
+  #ark-battle .ark-battle-back,
+  #ark-battle .ark-battle-actions button[data-battle-action] {
+    position: relative;
+    isolation: isolate;
+    border-color: transparent;
+    background: transparent;
+    font-size: 12px;
+    padding-block: 0;
+    padding-inline: 8px;
+  }
+
+  #ark-battle .ark-battle-back::before,
+  #ark-battle .ark-battle-actions button::before {
+    content: '';
+    position: absolute;
+    inset: 5px 0;
+    z-index: -1;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: #132736;
+    pointer-events: none;
+  }
+
+  #ark-battle .ark-battle-actions button:is([data-battle-action="launch"], [data-battle-action="retry"])::before {
+    border-color: #ffdca2;
+    background: #ffc081;
+  }
+}

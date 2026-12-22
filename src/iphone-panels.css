@@ -118,3 +118,19 @@
   #ark-dialog .azd-body--operations { padding-bottom: 3px; }
   .azd-body--operations .azd-missions li { gap: 3px; padding-block: 4px; }
 }
+
+/* Handheld landscape: scale down chrome and decoration, not the touch targets. */
+@media (orientation: landscape) and (max-height: 440px) and (any-pointer: coarse) {
+  #ark-dialog { inline-size: min(592px, calc(100% - var(--azd-i-left) - var(--azd-i-right))); }
+  .azd-head { padding: 3px 13px; }
+  .azd-head h2 { font-size: clamp(1.25rem, 3.9vw, 1.5rem); }
+  #ark-dialog .azd-body { padding-inline: 13px; }
+  .azd-sticky { padding-inline: 13px; }
+  .azd-sticky .azd-training { gap: 6px; }
+  .azd-training h3 { font-size: .9rem; }
+  .azd-training button { min-height: 44px; font-size: .82rem; }
+  .azd-body--operators .azd-roster button { grid-template-columns: 32px minmax(0, 1fr); }
+  .azd-body--operators .azd-avatar { inline-size: 30px; }
+  .azd-dossier h3 { font-size: 1.18rem; }
+  .azd-journal h3 { font-size: 1.215rem; }
+}
