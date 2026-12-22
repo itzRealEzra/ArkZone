@@ -25,10 +25,10 @@ async function smoke(browser, {name, ...opts}) {
  page.on('response',r=>{ if(r.status()>=400 && !new URL(r.url()).pathname.endsWith('/favicon.ico'))result.errors.push(r.status()+' '+r.url()); });
  try {
   await page.goto(base, {waitUntil:'networkidle',timeout:20000});
-  const rotate=page.locator('#ark-orientation-lock');
-  if(await rotate.isVisible()){
+  if(opts.isMobile&&opts.viewport.width<opts.viewport.height){
+   assert.equal(await page.locator('html').getAttribute('data-ark-rotation'),'90');
    await page.setViewportSize({width:opts.viewport.height,height:opts.viewport.width});
-   await rotate.waitFor({state:'hidden'});
+   await page.locator('html[data-ark-rotation="0"]').waitFor({state:'attached'});
   }
   const headline = page.getByRole('heading',{name:/^arkzone$/i,level:1});
   await headline.waitFor({state:'visible',timeout:5000});

@@ -1,6 +1,6 @@
 # Lobby smoke test
 
-`lobby-smoke.cjs` opens the assembled lobby in real, headless Chromium in two fresh browser contexts: a 1440×900 desktop and a touch-enabled 390×844 phone viewport. This is Chromium portrait emulation, not a native iOS Safari test.
+`lobby-smoke.cjs` opens the assembled lobby in real, headless Chromium in two fresh browser contexts: a 1440×900 desktop and a touch-enabled phone viewport that starts at 390×844, verifies the sideways lobby, and rechecks normal landscape. This is Chromium portrait emulation, not a native iOS Safari test.
 
 1. Start the ArkZone Vite server or serve its built output over HTTP.
 2. Use a Node environment with the `playwright` package available to `require()` and a Chromium binary installed. This test prefers `CHROMIUM_EXECUTABLE_PATH`, then the Linux system Chromium if present, then Playwright’s bundled browser.

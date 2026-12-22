@@ -7,11 +7,21 @@
   --azd-usable-height: calc(var(--ark-height, 100svh) - var(--azd-i-top) - var(--azd-i-bottom));
   position: fixed;
   inset: var(--azd-i-top) var(--azd-i-right) var(--azd-i-bottom) var(--azd-i-left);
-  inline-size: min(640px, calc(100% - var(--azd-i-left) - var(--azd-i-right)));
+  inline-size: min(640px, calc(var(--ark-width, 100vw) - var(--azd-i-left) - var(--azd-i-right)));
   max-inline-size: none;
   max-block-size: min(760px, var(--azd-usable-height));
   overflow: hidden;
   overscroll-behavior: none;
+}
+/* The browser top layer escapes #ark-frame's transform, so rotate the native
+   modal independently. Map its logical safe-area center to physical pixels. */
+html[data-ark-rotation="90"] #ark-dialog[open] {
+  inset: auto;
+  top: calc((var(--ark-physical-height, 100dvh) + var(--azd-i-left) - var(--azd-i-right)) / 2);
+  left: calc((var(--ark-physical-width, 100dvw) + var(--azd-i-bottom) - var(--azd-i-top)) / 2);
+  margin: 0;
+  transform-origin: center;
+  transform: translate(-50%, -50%) rotate(90deg);
 }
 #panel-content {
   max-block-size: calc(min(760px, var(--azd-usable-height)) - 4px);
@@ -37,11 +47,12 @@
   margin-top: 8px;
 }
 
-/* Short landscape panels show controls and content simultaneously, rather than a tall card stack. */
-@media (orientation: landscape) and (max-height: 500px) {
+/* Viewport media queries use physical dimensions. A forced landscape frame
+   in portrait shares these layouts by swapping the width/height tests. */
+@media (orientation: landscape) and (max-height: 500px), (orientation: portrait) and (max-width: 500px) {
   #ark-dialog { font-size: .875rem; }
   .azd-head { padding: 5px 16px; }
-  .azd-head h2 { font-size: clamp(1.375rem, 4vw, 1.75rem); margin-top: 1px; }
+  .azd-head h2 { font-size: clamp(1.375rem, calc(var(--ark-width, 100vw) * 0.04), 1.75rem); margin-top: 1px; }
   #ark-dialog .azd-body { padding: 9px 16px 10px; }
   .azd-section { min-block-size: 14px; }
   .azd-lede { margin: 5px 0 9px; }
@@ -79,7 +90,7 @@
   .azd-body--operators .azd-roster button { grid-template-columns: 34px minmax(0, 1fr); grid-template-rows: 1fr; align-items: center; min-height: 44px; font-size: .75rem; }
   .azd-body--operators .azd-roster button > span:last-child { padding: 3px; overflow-wrap: anywhere; }
   .azd-body--operators .azd-avatar { inline-size: 34px; margin-inline-start: 3px; }
-  .azd-body--operators .azd-dossier { grid-template-columns: clamp(36px, 8vw, 52px) minmax(0, 1fr); gap: 6px; align-items: start; margin: 0; padding: 0 0 0 10px; border: 0; border-inline-start: 1px solid var(--ap-rule); }
+  .azd-body--operators .azd-dossier { grid-template-columns: clamp(36px, calc(var(--ark-width, 100vw) * 0.08), 52px) minmax(0, 1fr); gap: 6px; align-items: start; margin: 0; padding: 0 0 0 10px; border: 0; border-inline-start: 1px solid var(--ap-rule); }
   .azd-body--operators .azd-dossier-meta { display: contents; }
   .azd-dossier h3 { font-size: 1.3rem; }
   .azd-dossier p { grid-column: 1 / -1; margin-top: 0; font-size: .82rem; line-height: 1.37; }
@@ -94,15 +105,15 @@
 }
 
 /* With large system text or an unusually narrow phone, keep all controls navigable. */
-@media (max-width: 420px) {
+@media (orientation: landscape) and (max-width: 420px), (orientation: portrait) and (max-height: 420px) {
   .azd-sticky { padding-inline: 16px; }
   .azd-sticky .azd-training { padding: 8px; }
 }
-@media (orientation: landscape) and (max-width: 485px) {
+@media (orientation: landscape) and (max-width: 485px), (orientation: portrait) and (max-height: 485px) {
   .azd-body--operators { grid-template-columns: minmax(0, 1fr); }
   .azd-body--operators .azd-dossier { padding: 6px 0 0; border: 0; border-top: 1px solid var(--ap-rule); }
 }
-@media (orientation: landscape) and (max-height: 300px) {
+@media (orientation: landscape) and (max-height: 300px), (orientation: portrait) and (max-width: 300px) {
   .azd-head .azd-micro, .azd-body > .azd-section { display: none; }
   .azd-head { padding-block: 3px; }
   #ark-dialog .azd-body { padding-block: 5px; }
@@ -111,19 +122,20 @@
   .azd-body--operations .azd-missions { margin-top: 0; }
   .azd-journal { margin-top: 0; }
 }
-@media (orientation: landscape) and (max-height: 500px) {
+@media (orientation: landscape) and (max-height: 500px), (orientation: portrait) and (max-width: 500px) {
   #ark-dialog .azd-body--operations { padding-bottom: 7px; }
 }
-@media (orientation: landscape) and (max-height: 300px) {
+@media (orientation: landscape) and (max-height: 300px), (orientation: portrait) and (max-width: 300px) {
   #ark-dialog .azd-body--operations { padding-bottom: 3px; }
   .azd-body--operations .azd-missions li { gap: 3px; padding-block: 4px; }
 }
 
 /* Handheld landscape: scale down chrome and decoration, not the touch targets. */
-@media (orientation: landscape) and (max-height: 440px) and (any-pointer: coarse) {
-  #ark-dialog { inline-size: min(592px, calc(100% - var(--azd-i-left) - var(--azd-i-right))); }
+@media (orientation: landscape) and (max-height: 440px) and (any-pointer: coarse),
+       (orientation: portrait) and (max-width: 440px) and (any-pointer: coarse) {
+  #ark-dialog { inline-size: min(592px, calc(var(--ark-width, 100vw) - var(--azd-i-left) - var(--azd-i-right))); }
   .azd-head { padding: 3px 13px; }
-  .azd-head h2 { font-size: clamp(1.25rem, 3.9vw, 1.5rem); }
+  .azd-head h2 { font-size: clamp(1.25rem, calc(var(--ark-width, 100vw) * 0.039), 1.5rem); }
   #ark-dialog .azd-body { padding-inline: 13px; }
   .azd-sticky { padding-inline: 13px; }
   .azd-sticky .azd-training { gap: 6px; }

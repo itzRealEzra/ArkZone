@@ -1,87 +1,48 @@
-/* A rotate-to-continue screen, not a device orientation or fullscreen API. */
-#ark-orientation-lock:not([open]) { display: none; }
-
-html[data-ark-orientation="portrait"] #app { visibility: hidden; }
-
-#ark-orientation-lock[open] {
+/* Keep the browser viewport physical and the game layout permanently landscape. */
+html {
+  --ark-physical-width: 100vw;
+  --ark-physical-height: 100vh;
+  --ark-physical-safe-top: env(safe-area-inset-top, 0px);
+  --ark-physical-safe-right: env(safe-area-inset-right, 0px);
+  --ark-physical-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --ark-physical-safe-left: env(safe-area-inset-left, 0px);
+  --ark-width: var(--ark-physical-width);
+  --ark-height: var(--ark-physical-height);
+  --ark-safe-top: var(--ark-physical-safe-top);
+  --ark-safe-right: var(--ark-physical-safe-right);
+  --ark-safe-bottom: var(--ark-physical-safe-bottom);
+  --ark-safe-left: var(--ark-physical-safe-left);
+}
+@supports (height: 100dvh) {
+  html { --ark-physical-width: 100dvw; --ark-physical-height: 100dvh; }
+}
+html[data-ark-rotation="90"] {
+  --ark-width: var(--ark-physical-height);
+  --ark-height: var(--ark-physical-width);
+  --ark-safe-top: var(--ark-physical-safe-right);
+  --ark-safe-right: var(--ark-physical-safe-bottom);
+  --ark-safe-bottom: var(--ark-physical-safe-left);
+  --ark-safe-left: var(--ark-physical-safe-top);
+}
+#ark-viewport {
   position: fixed;
-  inset: 0;
-  z-index: 10; /* On browsers without a native dialog top layer. */
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: var(--ark-height, 100dvh);
-  max-width: none;
-  max-height: none;
-  margin: 0;
-  border: 0;
-  padding:
-    max(16px, var(--ark-safe-top, env(safe-area-inset-top, 0px)))
-    max(16px, var(--ark-safe-right, env(safe-area-inset-right, 0px)))
-    max(16px, var(--ark-safe-bottom, env(safe-area-inset-bottom, 0px)))
-    max(16px, var(--ark-safe-left, env(safe-area-inset-left, 0px)));
-  overflow: auto;
-  overscroll-behavior: contain;
-  color: #f5f0e4;
-  background: radial-gradient(ellipse at 50% 32%, #1b3542 0%, #0e202d 44%, #06101b 87%);
+  inset: 0 auto auto 0;
+  width: var(--ark-physical-width);
+  height: var(--ark-physical-height);
+  overflow: hidden;
+  overscroll-behavior: none;
 }
-
-#ark-orientation-lock::backdrop { background: #06101b; }
-.ark-lock__card {
-  display: grid;
-  justify-items: center;
-  width: min(100%, 380px);
-  padding: clamp(16px, 5vw, 28px);
-  border: 1px solid #97a8ad66;
-  border-top: 2px solid #ffc786;
-  background: #101f2bd9;
-  text-align: center;
-  box-shadow: 0 14px 34px #02080d99;
-}
-
-.ark-lock__mark {
-  position: relative;
-  display: block;
-  width: 74px;
-  height: 68px;
-  margin-bottom: 11px;
-}
-.ark-lock__mark::before,
-.ark-lock__mark::after {
-  content: '';
+#ark-frame {
   position: absolute;
-  top: 10px;
-  left: 20px;
-  width: 29px;
-  height: 47px;
-  border-radius: 4px;
+  inset: 0 auto auto 0;
+  width: var(--ark-width);
+  height: var(--ark-height);
+  container: ark-game / size;
 }
-.ark-lock__mark::before { border: 1px dashed #9caeb5; transform: translateX(-11px); }
-.ark-lock__mark::after {
-  border: 2px solid #ffc786;
-  background: #182e3c;
-  transform: translateX(7px) rotate(90deg);
+html[data-ark-rotation="90"] #ark-frame {
+  transform-origin: top left;
+  transform: translateX(var(--ark-physical-width)) rotate(90deg);
 }
-
-.ark-lock__brand {
-  margin: 0 0 6px;
-  color: #ffc786;
-  font: 700 .69rem/1.3 ui-monospace, monospace;
-  letter-spacing: .14em;
-}
-
-#ark-orientation-title {
-  margin: 0 0 8px;
-  color: #f5f0e4;
-  font-size: clamp(1.35rem, 7vw, 1.85rem);
-  line-height: 1.12;
-}
-
-#ark-orientation-title:focus-visible { outline: 2px solid #a8f4f0; outline-offset: 4px; }
-.ark-lock__copy { margin: 0; color: #d9e4e7; font-size: .94rem; line-height: 1.45; }
-.ark-lock__help { margin: 10px 0 0; color: #acbdc5; font-size: .78rem; line-height: 1.42; }
-
-@media (max-height: 300px) {
-  .ark-lock__mark { transform: scale(.74); margin-block: -10px 1px; }
-  .ark-lock__card { padding-block: 10px; }
+@supports (overflow: clip) {
+  #ark-viewport { overflow: clip; }
 }

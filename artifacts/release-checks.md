@@ -19,3 +19,8 @@ Public release: https://itzrealezra.github.io/ArkZone/ from main:/docs in https:
 - Portrait now opens a non-dismissible rotation screen, and live battles pause and resume in place. The web app cannot override the device's Rotation Lock.
 - Compact landscape phone styles reduce the visual size of lobby, battle, and dialog chrome without reducing core 44 px touch targets. The battle retains its 16:9 playfield; at 568×320 the usable arena is 391×220.
 - Manual cloud browser: opened the lobby, entered Operations, and reached Breakwater Training. Seven simulation unit tests passed. Headless Chromium and WebKit exercised rotation and resume; no physical iPhone was used.
+
+## Forced landscape web candidate
+
+- The page draws the full game sideways in a portrait viewport and uses normal orientation in a landscape viewport. It does not touch browser chrome or operating system orientation. Open dialogs retain native focus behavior.
+- Tested the production entry at phone-size viewports in Chromium and Linux WebKit, with Three.js and Canvas 2D paths. Taps reach rotated menus and battle controls, battles stay live through rotation, and the page does not scroll. The smallest phone profile keeps 44 px controls. Physical iPhone Safari was not tested.

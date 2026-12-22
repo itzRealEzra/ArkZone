@@ -38,7 +38,7 @@ async function assertPainted(page,selector,label){
 
 async function mockSafe(page, insets) {
   await page.evaluate(insets => {
-    for (const [side, n] of Object.entries(insets)) document.documentElement.style.setProperty(`--ark-safe-${side}`, `${n}px`, 'important');
+    for (const [side, n] of Object.entries(insets)) document.documentElement.style.setProperty(`--ark-physical-safe-${side}`, `${n}px`, 'important');
   }, insets);
 }
 async function viewport(page, height, w = width) {
@@ -104,7 +104,7 @@ async function syntheticGuard(page, selector) {
   fs.mkdirSync(out,{recursive:true});
   const browser = await webkit.launch();
   result.browser = browser.version();
-  const context = await browser.newContext({ viewport:{width:390,height:844}, isMobile:true, hasTouch:true, deviceScaleFactor:Number(process.env.ARK_WEBKIT_DPR || 2), reducedMotion:'reduce' });
+  const context = await browser.newContext({ viewport:{width,height:390}, isMobile:true, hasTouch:true, deviceScaleFactor:Number(process.env.ARK_WEBKIT_DPR || 2), reducedMotion:'reduce' });
   await context.addInitScript(({mode,trace}) => {
     if(trace){
       const marks=[];window.__webKitQATrace=marks;
@@ -145,19 +145,16 @@ async function syntheticGuard(page, selector) {
   const mark = name => result.checks.push(name);
   try {
     await page.goto(address,{waitUntil:'networkidle'});
-    const orientation = page.locator('#ark-orientation-lock');
-    await orientation.waitFor();
     await viewport(page,390);
-    await orientation.waitFor({state:'hidden'});
     await mockSafe(page,safe);
     await page.locator('.az-showcase[data-rig-state=ready] canvas').waitFor();
     result.lobbyRenderer = await page.locator('.az-showcase canvas').getAttribute('data-renderer');
     await inspect(page,'lobby',appTargets,390);
     await page.waitForTimeout(550);
     result.lobbyBuffer = await page.locator('.az-showcase canvas').evaluate(c=>({width:c.width,height:c.height, css:[c.clientWidth,c.clientHeight]}));
-    backingMatchesCss(result.lobbyBuffer,'lobby after rotation');
+    backingMatchesCss(result.lobbyBuffer,'landscape lobby');
     await save(page,'lobby');
-    mark('Portrait → 844×390 landscape; lobby/station controls fit mock notch offsets');
+    mark('844×390 landscape lobby/station controls fit mock notch offsets');
 
     result.lobbySyntheticGuards = await syntheticGuard(page,'main');
     if (result.lobbySyntheticGuards.supported) {

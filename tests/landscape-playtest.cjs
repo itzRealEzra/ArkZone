@@ -119,15 +119,16 @@ async function test(browser,{name,native,portrait,...profile}) {
  }
  try{
   await page.goto(base,{waitUntil:'networkidle',timeout:25000});
-  const rotate=page.locator('#ark-orientation-lock');
+  const rotation=()=>page.locator('html').getAttribute('data-ark-rotation');
   if(portrait){
-   await rotate.waitFor({state:'visible'});await save('rotate-guidance');
-   await page.setViewportSize({width:profile.viewport.height,height:profile.viewport.width});await rotate.waitFor({state:'hidden'});
+   assert.equal(await rotation(),'90','portrait did not render landscape sideways');await save('portrait-sideways');
+   await page.setViewportSize({width:profile.viewport.height,height:profile.viewport.width});
+   await page.locator('html[data-ark-rotation="0"]').waitFor({state:'attached'});
    await heading().waitFor({state:'visible'});
    await page.locator(shell).click({trial:true});
-   pass('portrait gate shown; rotating resumes lobby pointer access');
+   pass('portrait lobby stays live; physical rotation restores upright landscape');
   }else{
-   assert(!await rotate.isVisible(),'unexpected orientation gate in landscape');await heading().waitFor({state:'visible'});
+   assert.equal(await rotation(),'0','unexpected rotation in landscape');await heading().waitFor({state:'visible'});
    result.lobbyGeometry=await layout(['h1','main button','nav button']);
    pass('landscape headline and all lobby actions fit and are unobstructed');
   }

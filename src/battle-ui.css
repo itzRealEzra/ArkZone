@@ -22,5 +22,4 @@
 .ark-battle-actions button:disabled{opacity:.48;cursor:default}
 #ark-battle [hidden],.ark-shell[hidden]{display:none!important}
 @media (max-height:490px) and (orientation:landscape){#ark-battle{gap:5px;padding-top:5px;padding-bottom:5px}.ark-battle-field{width:min(calc((100svh - 124px) * 1.7777778),100%)}.ark-battle-title h1{font-size:20px}.ark-battle-top button,.ark-battle-actions button{font-size:12px;min-height:44px}.ark-battle-feed p{font-size:11px}}
-@media (orientation:portrait) and (max-width:760px){#ark-battle{justify-content:center}.ark-battle-top,.ark-battle-controls{flex-wrap:wrap}.ark-battle-title{min-width:40%}.ark-battle-viewport{flex:none}.ark-battle-field{width:100%}.ark-battle-actions{width:100%;justify-content:center}.ark-battle-feed p{margin-bottom:5px}}
 

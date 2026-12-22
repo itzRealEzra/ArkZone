@@ -1,15 +1,15 @@
 :root{color-scheme:dark;--ark-ink:#f1f7f8;--ark-muted:#acbac7;--ark-panel:#101c28;--ark-amber:#ffc786;--ark-line:#889aaa4f;background:#06101b;color:var(--ark-ink);font:16px/1.45 "Avenir Next",Avenir,Inter,system-ui,sans-serif;font-synthesis:none}
-*{box-sizing:border-box}body{margin:0;min-width:285px;min-height:100vh}button{font:inherit}button:focus-visible,a:focus-visible{outline:2px solid #a8f4f0;outline-offset:3px}
-.ark-shell{position:relative;isolation:isolate;overflow:clip;min-height:100vh;min-height:100svh;background:#08131f url('/assets/lobby-bg.webp') center 52%/cover no-repeat}
+*{box-sizing:border-box}body{margin:0;min-width:285px;min-height:calc(var(--ark-height) * 1)}button{font:inherit}button:focus-visible,a:focus-visible{outline:2px solid #a8f4f0;outline-offset:3px}
+.ark-shell{position:relative;isolation:isolate;overflow:clip;min-height:calc(var(--ark-height) * 1);min-height:calc(var(--ark-height) * 1);background:#08131f url('/assets/lobby-bg.webp') center 52%/cover no-repeat}
 .ark-atmosphere{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,#07111ddc 0%,#07111d9f 41%,#07111d23 70%,#07111d35 100%),linear-gradient(0deg,#08111bf0 0%,transparent 28%,transparent 76%,#08121ddd 100%)}
-.ark-layout{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;max-width:1640px;margin:0 auto;padding:0 clamp(16px,3vw,54px) max(14px,env(safe-area-inset-bottom));}
+.ark-layout{position:relative;min-height:calc(var(--ark-height) * 1);min-height:calc(var(--ark-height) * 1);display:flex;flex-direction:column;max-width:1640px;margin:0 auto;padding:0 clamp(16px,calc(var(--ark-width) * 0.03),54px) max(14px,var(--ark-safe-bottom, 0px));}
 .ark-layout>main{flex:1 0 auto}
 .ark-layout>nav,.ark-layout>footer{flex-shrink:0}
 html[data-motion="off"] *,html[data-motion="off"] *::before,html[data-motion="off"] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 html[data-contrast="high"] .ark-atmosphere{background:linear-gradient(90deg,#02070bf5,#02070bbf 54%,#07111d60),linear-gradient(0deg,#02070b 0%,transparent 26%)}
 html[data-contrast="high"]{--ark-muted:#d7e7ef;--ark-line:#a7bac3}
-@media(max-width:620px){.ark-shell{background-position:58% center}.ark-atmosphere{background:linear-gradient(180deg,#060d18db 0%,#07111d5e 24%,#09121e17 38%,#07121c8f 60%,#08111bf8 100%)}.ark-layout{padding:0 max(14px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-right))}}
+@container ark-game (max-width:620px){.ark-shell{background-position:58% center}.ark-atmosphere{background:linear-gradient(180deg,#060d18db 0%,#07111d5e 24%,#09121e17 38%,#07121c8f 60%,#08111bf8 100%)}.ark-layout{padding:0 max(14px,var(--ark-safe-left, 0px)) max(10px,var(--ark-safe-bottom, 0px)) max(14px,var(--ark-safe-right, 0px))}}
 
 .azd-training{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #d5a47099;background:#bd854c22;padding:12px;margin:0 0 12px}
 .azd-training h3,.azd-training p{margin:2px 0}.azd-training button{min-height:44px;padding:6px 12px;color:#132430;background:#ffc88b;border:1px solid #ffe0b4;border-radius:3px;font-weight:800;cursor:pointer;flex-shrink:0}
-@media(max-width:400px){.azd-training{flex-wrap:wrap}}
+@container ark-game (max-width:400px){.azd-training{flex-wrap:wrap}}

@@ -260,8 +260,9 @@ export function mountStage(host) {
     return c;
   };
   const contents = () => {
-    const bounds=host.getBoundingClientRect();
-    return {w:Math.max(1,bounds.width),h:Math.max(1,bounds.height),dpr:Math.min(devicePixelRatio||1,1.5)};
+    // The frame can rotate in CSS, but its backing canvas and native pads
+    // share unrotated, logical board dimensions.
+    return {w:Math.max(1,host.clientWidth),h:Math.max(1,host.clientHeight),dpr:Math.min(devicePixelRatio||1,1.5)};
   };
   const resize = () => {
     const next=contents();

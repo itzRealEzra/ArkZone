@@ -20,7 +20,7 @@ const navbar='nav[aria-label="Station navigation"]';
 const operations='main [data-open="operations"]';
 const dialogSel='#ark-dialog';
 const stageSel='#ark-stage';
-function props(safe){return Object.entries(safe).map(([k,v])=>['--ark-safe-'+k,v+'px']);}
+function props(safe){return Object.entries(safe).map(([k,v])=>['--ark-physical-safe-'+k,v+'px']);}
 async function setSafe(page,value){
  await page.evaluate(p=>{for(const [key,v] of p)document.documentElement.style.setProperty(key,v,'important');},props(value));
 }
@@ -123,11 +123,11 @@ async function run(browser,profile){
   await page.goto(visit.href,{waitUntil:'networkidle'});
   const before=await historyProbe();
   if(portrait){
-   const guidance=page.locator('#ark-orientation-lock');
-   await guidance.waitFor();await save('portrait-guidance');
+   await page.locator('html[data-ark-rotation="90"]').waitFor({state:'attached'});
+   await head.waitFor();await save('portrait-sideways-lobby');
    await page.setViewportSize({width,height});
-   await guidance.waitFor({state:'hidden'});await head.waitFor();
-   pass('real viewport rotates from the mandatory portrait gate to landscape without reload');
+   await page.locator('html[data-ark-rotation="0"]').waitFor({state:'attached'});await head.waitFor();
+   pass('sideways landscape game stays live in portrait and reorients in landscape without reload');
   }
   await head.waitFor();
   const expectMode=process.env.ARK_TEST_IPHONE_NATIVE==='1'?'threejs':'canvas2d';

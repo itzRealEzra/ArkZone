@@ -1,10 +1,10 @@
-# Landscape gate QA
+# Forced landscape website QA
 
-Run the orientation smoke test against an isolated production build:
+Run an isolated production build, serve the built output over HTTP, and point the touch smoke suite at that build:
 ```sh
-ARK_TEST_URL=http://127.0.0.1:4173/ CHROMIUM_EXECUTABLE_PATH=/path/to/chromium node tests/landscape-lock.cjs
+ARK_TEST_URL=http://127.0.0.1:4173/ CHROMIUM_EXECUTABLE_PATH=/path/to/chromium node tests/forced-landscape.cjs
 ```
 
-The browser uses real Chromium touch events and viewport transitions, with WebGL disabled to exercise the cloud-compatible Canvas 2D path. It checks 390×844 ↔ 844×390 and 320×568 ↔ 568×320. The notch-size landscape uses simulated 47 px left/right safe insets and 21 px bottom. `ARK_TEST_PROFILES=notch` or `compact` selects one; `ARK_TEST_EVIDENCE` overrides the default `tests/orientation-evidence/` location.
+The suite covers 390×844 and 320×568 mobile portrait, matched 844×390 and 568×320 landscape, then ordinary desktop landscape. It confirms that the browser viewport itself stays portrait while the app and its modal controls are rendered sideways, and that actual touch hits land on the visible Operations, dossier, pad, Deploy, Launch, and Exit controls. It checks safe insets, root scroll, the modal/CTA focus on physical viewport flips, active battle progress without resetting, and 44 CSS px minimum touch regions outside desktop.
 
-The assertions cover the non-dismissible initial portrait gate, native modal focus scope, real tap and keyboard Escape blocking, stable page after repeated swipe and wheel input, landscape unlock without reload, exact Operations CTA focus restored on rotate, deployed-unit/round/supply preservation while portrait during a live wave for over 4.5 seconds, meaningful gameplay progress after rotating back, clean Exit, and absence of History API writes, script errors, and missing assets. The test captures screenshots and source fingerprint. This is a web-app rotation gate check, not a claim that a regular browser tab can force iOS, hardware, or operating-system orientation.
+The default run disables WebGL to exercise the browser-compatible Canvas 2D renderer. Set `ARK_TEST_NATIVE=1` for SwiftShader-backed Chromium WebGL, `ARK_TEST_PROFILES=notch,compact,desktop` to select a subset, and `ARK_TEST_EVIDENCE` to save screenshots/JSON elsewhere. Proof stays local under `tests/orientation-evidence/forced-landscape/` unless overridden. This is desktop Chromium emulation, not a test of Safari browser chrome or native screen lock. The game never forces device orientation.

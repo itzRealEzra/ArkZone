@@ -11,7 +11,6 @@ import './iphone-viewport.css';
 import './iphone-lobby.css';
 import './iphone-battle.css';
 import './viewport.js';
-import {mountOrientationLock} from './orientation-lock.js';
 
 const load=(key,fallback)=>{ try {return JSON.parse(localStorage.getItem(key))??fallback} catch {return fallback} };
 const set=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value))}catch{}};
@@ -27,24 +26,20 @@ const dialog=document.querySelector('#ark-dialog'), content=document.querySelect
 const shell=document.querySelector('.ark-shell');
 const portrait=document.querySelector('.az-showcase');
 let playtest=null, lobbyRig=null;
-const orientation=mountOrientationLock(app,document.getElementById('ark-orientation-lock'),locked=>{
- playtest?.setPaused(locked);
- lobbyRig?.setPaused(locked);
-});
 function loadRig(){
  if(lobbyRig)return;
- try{lobbyRig=mountLobbyRig(portrait,{paused:orientation.locked})}catch(e){console.warn('Portrait rig unavailable',e)}
+ try{lobbyRig=mountLobbyRig(portrait)}catch(e){console.warn('Portrait rig unavailable',e)}
 }
 function leaveBattle(){
- if(!playtest||orientation.locked)return;
+ if(!playtest)return;
  playtest.destroy();playtest=null;shell.hidden=false;loadRig();
  document.querySelector('.az-dispatch-primary')?.focus({preventScroll:true});
 }
 function startBattle(){
- if(playtest||orientation.locked)return;
+ if(playtest)return;
  if(dialog.open)dialog.close();
  lobbyRig?.destroy();lobbyRig=null;shell.hidden=true;
- try{playtest=mountPlaytest(app,leaveBattle,{paused:orientation.locked});document.querySelector('[data-battle-action=exit]')?.focus({preventScroll:true});}
+ try{playtest=mountPlaytest(app,leaveBattle);document.querySelector('[data-battle-action=exit]')?.focus({preventScroll:true});}
  catch(e){shell.hidden=false;loadRig();console.error(e);}
 }
 loadRig();
@@ -56,7 +51,7 @@ function redraw(focusSel){
  if(focusSel)content.querySelector(focusSel)?.focus({preventScroll:true});
 }
 function openPanel(kind,btn){
- if(orientation.locked||!known.includes(kind))return;
+ if(!known.includes(kind))return;
  if(kind==='home'){if(dialog.open)dialog.close();else selectNav('home');return;}
  origin=btn;
  active=kind;
@@ -68,7 +63,6 @@ function openPanel(kind,btn){
 dialog.addEventListener('close',()=>{active='home';selectNav('home');if(origin&&origin.isConnected)origin.focus({preventScroll:true});origin=null;});
 dialog.addEventListener('click',e=>{if(e.target===dialog){const b=content.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close();}});
 document.addEventListener('click',e=>{
- if(orientation.locked)return;
  const b=e.target instanceof Element?e.target.closest('[data-open],[data-close],[data-operator],[data-action=start-playtest]'):null;
  if(!b)return;
  if(b.dataset.action==='start-playtest'){startBattle();return;}
@@ -79,7 +73,6 @@ document.addEventListener('click',e=>{
  }
 });
 document.addEventListener('change',e=>{
- if(orientation.locked)return;
  const n=e.target;
  if(!(n instanceof HTMLInputElement)||!['motion','contrast'].includes(n.dataset.setting))return;
  settings[n.dataset.setting]=n.checked;

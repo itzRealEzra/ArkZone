@@ -6,9 +6,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 7px clamp(18px, 4.5vw, 84px);
-  padding-inline-start: max(clamp(18px, 4.5vw, 84px), env(safe-area-inset-left, 0px));
-  padding-inline-end: max(clamp(18px, 4.5vw, 84px), env(safe-area-inset-right, 0px));
+  padding: 7px clamp(18px, calc(var(--ark-width) * 0.045), 84px);
+  padding-inline-start: max(clamp(18px, calc(var(--ark-width) * 0.045), 84px), var(--ark-safe-left, 0px));
+  padding-inline-end: max(clamp(18px, calc(var(--ark-width) * 0.045), 84px), var(--ark-safe-right, 0px));
   color: #f4f2e9;
   background: linear-gradient(90deg, rgba(10, 18, 24, .93), rgba(11, 22, 30, .83));
   border-bottom: 1px solid rgba(189, 207, 217, .23);
@@ -86,7 +86,7 @@
 }
 .az-mast__control:active { background: #34434b; }
 .az-mast__control:focus-visible { outline: 2px solid #ffc285; outline-offset: 3px; }
-@media (max-width: 520px) {
+@container ark-game (max-width: 520px) {
   .az-mast { min-height: 60px; padding-block: 6px; }
   .az-mast__brand, .az-mast__operator { gap: 8px; }
   .az-mast__symbol--brand { width: 37px; height: 37px; }
@@ -94,6 +94,6 @@
   .az-mast__division, .az-mast__role { font-size: 8px; letter-spacing: .11em; }
   .az-mast__callsign { font-size: 12px; }
 }
-@media (max-width: 320px) {
+@container ark-game (max-width: 320px) {
   .az-mast__identity { display: none; }
 }

@@ -252,8 +252,9 @@ export function mountLobbyRig(host, { paused: initiallyPaused = false } = {}) {
         nextBlink = elapsed + 2.7 + Math.random() * 2.8;
       }
     }
-    const rect = host.getBoundingClientRect();
-    const targetWidth = Math.round(rect.width), targetHeight = Math.round(rect.height);
+    // Canvas backing dimensions are logical layout dimensions, before the
+    // frame's portrait-to-landscape CSS rotation.
+    const targetWidth = host.clientWidth, targetHeight = host.clientHeight;
     if (targetWidth < 1 || targetHeight < 1) return; // ResizeObserver will wake a re-shown host.
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
     try {
@@ -281,8 +282,11 @@ export function mountLobbyRig(host, { paused: initiallyPaused = false } = {}) {
     if (!backend || paused || document.hidden || event.pointerType === 'touch' || !allowsMotion()) return;
     const rect = host.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
-    const x = (event.clientX - rect.left) / rect.width;
-    const y = (event.clientY - rect.top) / rect.height;
+    // Invert the frame's clockwise rotation for screen-space pointer input.
+    // The rendered canvas and all DOM controls use the same logical axes.
+    const rotated = document.documentElement.dataset.arkRotation === '90';
+    const x = rotated ? (event.clientY - rect.top) / rect.height : (event.clientX - rect.left) / rect.width;
+    const y = rotated ? (rect.right - event.clientX) / rect.width : (event.clientY - rect.top) / rect.height;
     if (x < -.25 || x > 1.25 || y < -.15 || y > 1.15) { clearAim(); return; }
     pendingPointer = { x: Math.max(-1, Math.min(1, (x - .5) * 1.6)), y: Math.max(-1, Math.min(1, (y - .42) * 1.4)) };
   }
@@ -291,8 +295,7 @@ export function mountLobbyRig(host, { paused: initiallyPaused = false } = {}) {
   // Verify geometry with a cheap watchdog without animating reduced-motion art.
   function verifyViewport() {
     if (!backend || paused || disposed || document.hidden) return;
-    const box = host.getBoundingClientRect();
-    const nextW = Math.round(box.width), nextH = Math.round(box.height);
+    const nextW = host.clientWidth, nextH = host.clientHeight;
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
     if (nextW > 0 && nextH > 0 && (nextW !== w || nextH !== h || ratio !== dpr)) {
       if (raf) cancelAnimationFrame(raf);
