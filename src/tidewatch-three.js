@@ -1,5 +1,6 @@
 /* ArkZone Tidewatch original t004 portrait with registered gloves/hem, animated Three.js 2.5D layers. Not Live2D/Cubism. */
 import * as THREE from 'three';
+import { TIDEWATCH_NEUTRAL } from './tidewatch-release.js';
 
 const FRAME = 1000 / 30;
 const PAD = 13;
@@ -217,7 +218,7 @@ export function mountTidewatch(stage, { manifestURL, neutralURL, onError = () =>
   const doc = stage.ownerDocument;
   const win = doc.defaultView;
   const manifest = new URL(manifestURL, doc.baseURI);
-  const neutral = new URL(neutralURL ?? 'neutral-composite.png', manifest);
+  const neutral = new URL(neutralURL ?? TIDEWATCH_NEUTRAL, manifest);
   if (manifest.origin !== new URL(doc.baseURI).origin || neutral.origin !== manifest.origin) {
     throw new Error('Tidewatch files must be served from the lobby origin');
   }

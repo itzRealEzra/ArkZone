@@ -4,6 +4,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { verifyTidewatchManifest } from '../src/tidewatch-three.js';
 import { createHash } from 'node:crypto';
+import { TIDEWATCH_MANIFEST, TIDEWATCH_MANIFEST_SHA, TIDEWATCH_NEUTRAL, TIDEWATCH_NEUTRAL_SHA, resolveTidewatchURLs } from '../src/tidewatch-release.js';
 
 const hash = p => createHash('sha256').update(fs.readFileSync(p)).digest('hex');
 const from = path.resolve('public/assets/tidewatch');
@@ -36,8 +37,10 @@ test('built lobby uses portable relative entry, isolated fallback chunk and buil
   const m=html.match(/<script type="module" crossorigin src="\.\/(assets\/index-[^"]+\.js)"/);
   assert(m,'relative module entry not found');
   const js=text(path.join('dist',m[1]));
-  assert(js.includes('assets/tidewatch/manifest.json'));
-  assert(js.includes('neutral-composite.png'));
+  assert(js.includes(TIDEWATCH_MANIFEST));
+  assert(js.includes(TIDEWATCH_NEUTRAL));
+  assert(!js.includes('assets/tidewatch/manifest.json'));
+  assert(!js.includes('neutral-composite.png'));
   const chunk=js.match(/\btidewatch-three-[A-Za-z0-9_-]+\.js\b/);
   assert(chunk);
   const scripts=fs.readdirSync('dist/assets').filter(p=>p.endsWith('.js')).sort();
@@ -45,22 +48,44 @@ test('built lobby uses portable relative entry, isolated fallback chunk and buil
   const renderer=text(path.join('dist/assets',chunk[0]));
   assert(renderer.includes('data-tidewatch')||renderer.includes('tidewatchRender'));
   assert(renderer.includes('WebGLRenderer'));
+  assert(!renderer.includes('neutral-composite.png'));
 });
 
 test('the exact private runtime art survives build; no source PSD or stray asset', () => {
-  const manifest = verifyTidewatchManifest(JSON.parse(text(path.join(out,'manifest.json'))));
+  const manifest = verifyTidewatchManifest(JSON.parse(text(path.join(out,TIDEWATCH_MANIFEST))));
   const refs=manifest.layers.map(x=>x.src).sort();
   assert.equal(refs.length,20);
   assert.deepEqual(manifest.layers.filter(x=>!x.visible).map(x=>x.name),
     ['eye_r_lid_closed','eye_l_lid_closed']);
   assert.deepEqual(manifest.layers.slice(3,7).map(x=>x.name),
     ['hips_underpaint','glove_r','glove_l','torso_base']);
-  const neutral = fs.readFileSync(path.join(out,'neutral-composite.png'));
+  const neutral = fs.readFileSync(path.join(out,TIDEWATCH_NEUTRAL));
   assert.equal(neutral.readUInt32BE(16),manifest.width);
   assert.equal(neutral.readUInt32BE(20),manifest.height);
   assert.deepEqual(fs.readdirSync(path.join(out,'textures')).sort(),refs.map(x=>x.split('/').at(-1)));
-  assert.deepEqual(fs.readdirSync(out).sort(),['manifest.json','neutral-composite.png','textures']);
-  for (const ref of [...refs,'manifest.json','neutral-composite.png']) {
+  assert.deepEqual(fs.readdirSync(out).sort(),[TIDEWATCH_MANIFEST,TIDEWATCH_NEUTRAL,'textures'].sort());
+  for (const ref of [...refs,TIDEWATCH_MANIFEST,TIDEWATCH_NEUTRAL]) {
     assert.equal(hash(path.join(out,ref)),hash(path.join(from,ref)),ref);
   }
+});
+
+test('immutable catalog and still URLs cannot hit warmed previous-release cache entries', () => {
+  const page = 'https://itzrealezra.github.io/ArkZone/?verify=old-cached-html';
+  const urls = resolveTidewatchURLs('./',page);
+  const old = new Map([
+    [new URL('./assets/tidewatch/manifest.json',page).href,'17-layer cached manifest'],
+    [new URL('./assets/tidewatch/neutral-composite.png',page).href,'previous cropped fallback']
+  ]);
+  assert(!old.has(urls.manifestURL.href));
+  assert(!old.has(urls.neutralURL.href));
+  assert.equal(urls.manifestURL.pathname,'/ArkZone/assets/tidewatch/'+TIDEWATCH_MANIFEST);
+  assert.equal(urls.neutralURL.pathname,'/ArkZone/assets/tidewatch/'+TIDEWATCH_NEUTRAL);
+  assert(TIDEWATCH_MANIFEST.includes(TIDEWATCH_MANIFEST_SHA.slice(0,12)));
+  assert(TIDEWATCH_NEUTRAL.includes(TIDEWATCH_NEUTRAL_SHA.slice(0,12)));
+  assert.equal(hash(path.join(out,TIDEWATCH_MANIFEST)),TIDEWATCH_MANIFEST_SHA);
+  assert.equal(hash(path.join(out,TIDEWATCH_NEUTRAL)),TIDEWATCH_NEUTRAL_SHA);
+  const loader=text('src/tidewatch-entry.js');
+  assert.match(loader,/mountTidewatch\(stage, \{manifestURL: manifestURL\.href, neutralURL: neutralURL\.href\}\)/);
+  assert.match(loader,/still\.src = neutralURL\.href/);
+  assert.doesNotMatch(loader,/manifest\.json|neutral-composite\.png/);
 });

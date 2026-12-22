@@ -1,0 +1,186 @@
+{
+  "width": 1024,
+  "height": 1208,
+  "layers": [
+    {
+      "name": "hair_back_main",
+      "src": "textures/hair-back-main.webp",
+      "x": 257,
+      "y": 1,
+      "width": 461,
+      "height": 368,
+      "visible": true
+    },
+    {
+      "name": "neckline_underpaint",
+      "src": "textures/neckline-underpaint.webp",
+      "x": 455,
+      "y": 429,
+      "width": 140,
+      "height": 105,
+      "visible": true
+    },
+    {
+      "name": "face_neck_underpaint",
+      "src": "textures/face-neck-underpaint.webp",
+      "x": 425,
+      "y": 52,
+      "width": 205,
+      "height": 426,
+      "visible": true
+    },
+    {
+      "name": "hips_underpaint",
+      "src": "textures/hips-underpaint.webp",
+      "x": 357,
+      "y": 890,
+      "width": 345,
+      "height": 302,
+      "visible": true
+    },
+    {
+      "name": "glove_r",
+      "src": "textures/glove-r.webp",
+      "x": 252,
+      "y": 1019,
+      "width": 78,
+      "height": 135,
+      "visible": true
+    },
+    {
+      "name": "glove_l",
+      "src": "textures/glove-l.webp",
+      "x": 724,
+      "y": 1018,
+      "width": 82,
+      "height": 137,
+      "visible": true
+    },
+    {
+      "name": "torso_base",
+      "src": "textures/torso-base.webp",
+      "x": 254,
+      "y": 318,
+      "width": 546,
+      "height": 732,
+      "visible": true
+    },
+    {
+      "name": "brow_r",
+      "src": "textures/brow-r.webp",
+      "x": 441,
+      "y": 173,
+      "width": 66,
+      "height": 19,
+      "visible": true
+    },
+    {
+      "name": "brow_l",
+      "src": "textures/brow-l.webp",
+      "x": 532,
+      "y": 161,
+      "width": 67,
+      "height": 19,
+      "visible": true
+    },
+    {
+      "name": "eye_r_white",
+      "src": "textures/eye-r-white.webp",
+      "x": 450,
+      "y": 195,
+      "width": 60,
+      "height": 21,
+      "visible": true
+    },
+    {
+      "name": "eye_l_white",
+      "src": "textures/eye-l-white.webp",
+      "x": 536,
+      "y": 185,
+      "width": 60,
+      "height": 22,
+      "visible": true
+    },
+    {
+      "name": "eye_r_iris_pupil",
+      "src": "textures/eye-r-iris-pupil.webp",
+      "x": 472,
+      "y": 198,
+      "width": 17,
+      "height": 17,
+      "visible": true
+    },
+    {
+      "name": "eye_l_iris_pupil",
+      "src": "textures/eye-l-iris-pupil.webp",
+      "x": 558,
+      "y": 189,
+      "width": 17,
+      "height": 17,
+      "visible": true
+    },
+    {
+      "name": "eye_r_lid_upper_lash",
+      "src": "textures/eye-r-lid-upper-lash.webp",
+      "x": 443,
+      "y": 189,
+      "width": 70,
+      "height": 21,
+      "visible": true
+    },
+    {
+      "name": "eye_l_lid_upper_lash",
+      "src": "textures/eye-l-lid-upper-lash.webp",
+      "x": 529,
+      "y": 179,
+      "width": 72,
+      "height": 21,
+      "visible": true
+    },
+    {
+      "name": "eye_r_lid_closed",
+      "src": "textures/eye-r-lid-closed.webp",
+      "x": 444,
+      "y": 199,
+      "width": 68,
+      "height": 18,
+      "visible": false
+    },
+    {
+      "name": "eye_l_lid_closed",
+      "src": "textures/eye-l-lid-closed.webp",
+      "x": 529,
+      "y": 189,
+      "width": 72,
+      "height": 18,
+      "visible": false
+    },
+    {
+      "name": "mouth_closed_study",
+      "src": "textures/mouth-closed-study.webp",
+      "x": 504,
+      "y": 259,
+      "width": 49,
+      "height": 21,
+      "visible": true
+    },
+    {
+      "name": "hair_front_main",
+      "src": "textures/hair-front-main.webp",
+      "x": 257,
+      "y": 1,
+      "width": 461,
+      "height": 368,
+      "visible": true
+    },
+    {
+      "name": "mantle_front",
+      "src": "textures/mantle-front.webp",
+      "x": 90,
+      "y": 390,
+      "width": 416,
+      "height": 629,
+      "visible": true
+    }
+  ]
+}

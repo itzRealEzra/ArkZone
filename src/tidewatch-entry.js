@@ -1,8 +1,10 @@
+import { resolveTidewatchURLs } from './tidewatch-release.js';
+
 /** Link the original fallback model to the private lobby shell. */
 export function startTidewatch(stage) {
   if (!stage) return;
   stage.dataset.tidewatchRender = 'loading';
-  const manifestURL = new URL(`${import.meta.env.BASE_URL}assets/tidewatch/manifest.json`, document.baseURI);
+  const { manifestURL, neutralURL } = resolveTidewatchURLs(import.meta.env.BASE_URL, document.baseURI);
   let handle;
   let disposed = false;
 
@@ -15,7 +17,7 @@ export function startTidewatch(stage) {
 
   void import('./tidewatch-three.js').then(({mountTidewatch}) => {
     if (disposed) return;
-    handle = mountTidewatch(stage, {manifestURL: manifestURL.href});
+    handle = mountTidewatch(stage, {manifestURL: manifestURL.href, neutralURL: neutralURL.href});
     return handle.ready;
   }).catch(async () => {
     // A failed lazy chunk must not take the original lobby or art with it.
@@ -29,7 +31,7 @@ export function startTidewatch(stage) {
     still.setAttribute('aria-hidden', 'true');
     still.style.padding = '13px';
     still.style.boxSizing = 'border-box';
-    still.src = new URL('neutral-composite.png', manifestURL).href;
+    still.src = neutralURL.href;
     try {
       await still.decode();
       if (!disposed && stage.isConnected) {
