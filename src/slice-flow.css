@@ -1,0 +1,137 @@
+:root {
+  --az-flow-line:#92c2d256;
+  --az-flow-highlight:#a9e4df;
+  --az-flow-text:#edf8f8;
+  --az-flow-muted:#a9c1cc;
+  --az-flow-surface:#0d202e;
+}
+.az-flow {
+  position:absolute;
+  inset:0;
+  min-width:0;
+  min-height:0;
+  color:var(--az-flow-text);
+}
+.az-flow-launch {
+  position:absolute;
+  left:clamp(8px,4.6%,68px);
+  bottom:clamp(12px,10%,85px);
+  inline-size:min(36%,370px);
+  max-inline-size:calc(100% - 28px);
+  padding:clamp(12px,2.3vw,29px);
+  border:1px solid #91bfd05c;
+  border-radius:12px;
+  background:linear-gradient(145deg,#102a3aef,#0c1927e8);
+  box-shadow:0 12px 40px #01071085;
+}
+.az-flow-kicker {display:block;color:var(--az-flow-highlight);font-size:.76rem;font-weight:750;letter-spacing:.12em;text-transform:uppercase}
+.az-flow-launch h1 {
+  line-height:.97;
+  margin:.27rem 0;
+  font-size:clamp(2rem, calc(var(--ark-width,100vw)*.066),5.7rem);
+  letter-spacing:-.075em;
+  overflow-wrap:normal;
+}
+.az-flow-launch p {margin:.32rem 0 1rem;color:#d6e7ed}
+.az-flow button:is(.az-flow-primary,.az-flow-secondary) {
+  min-inline-size:44px;
+  min-block-size:44px;
+  padding:.4rem 1.05rem;
+  border:1px solid var(--az-flow-line);
+  border-radius:7px;
+  font-weight:760;
+  letter-spacing:.01em;
+  cursor:pointer;
+  text-align:center;
+}
+.az-flow button.az-flow-primary {background:#b9f0e2;color:#102f36;border-color:#d2fff1}
+.az-flow button.az-flow-secondary {background:#1a303e;color:#e6f2f4}
+.az-flow button.az-flow-primary:not(:disabled):hover {background:#d0f9ee}
+.az-flow button.az-flow-secondary:hover {background:#264e5c}
+.az-flow button.az-flow-primary:disabled {background:#26424a;color:#b3c4cb;border-color:#819da380;cursor:not-allowed}
+.az-flow-launch .az-flow-primary {width:100%}
+.ark-layout[data-slice-phase]:not([data-slice-phase="lobby"]) [data-live2d-stage] {display:none}
+.az-flow-setup {
+  --az-flow-pad:clamp(8px,1.8cqi,23px);
+  position:absolute;
+  inset:clamp(5px,1.75%,14px) max(0px,2%);
+  max-inline-size:1160px;
+  margin-inline:auto;
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr) auto;
+  gap:var(--az-flow-pad);
+  padding:var(--az-flow-pad);
+  min-width:0;
+  border:1px solid var(--az-flow-line);
+  border-radius:11px;
+  background:linear-gradient(143deg,#102634f2,#101c2af5);
+  box-shadow:0 14px 44px #0008;
+  overflow:hidden;
+}
+.az-flow-head,.az-flow-actions {display:flex;align-items:center;justify-content:space-between;gap:12px;min-inline-size:0}
+.az-flow-head h1 {margin:.1rem 0 0;line-height:1.1;font-size:clamp(1.32rem,3.2cqi,2.3rem)}
+.az-flow-head h1:focus-visible {outline:2px solid var(--az-flow-highlight);outline-offset:2px}
+.az-flow-steps {display:flex;align-items:center;gap:clamp(5px,1.2cqi,14px);font-size:.76rem;color:var(--az-flow-muted)}
+.az-flow-steps span:not(:first-child)::before {content:'·';margin-right:clamp(5px,1.2cqi,14px)}
+.az-flow-steps [aria-current="step"] {color:var(--az-flow-highlight);font-weight:800}
+.az-flow-context {font-size:.89rem;color:#c5eee6;text-align:right;font-weight:700}
+.az-flow-scroll {min-block-size:0;overflow:auto;overscroll-behavior:contain;padding:3px;scrollbar-width:thin}
+.az-flow-cards {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(6px,1.4cqi,16px);height:100%;min-block-size:min-content}
+.az-flow-cards--roster {grid-template-columns:repeat(3,minmax(0,1fr))}
+.az-flow-card {
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:clamp(2px,.48cqi,8px);
+  min-inline-size:0;
+  min-block-size:44px;
+  padding:clamp(6px,1.35cqi,17px);
+  background:#172d3b;
+  color:var(--az-flow-text);
+  border:1px solid #809ba362;
+  border-radius:8px;
+  cursor:pointer;
+  text-align:left;
+}
+.az-flow-card:hover {background:#1c3642}
+.az-flow-card[aria-pressed="true"] {background:linear-gradient(144deg,#21505a,#173443 67%);border-color:#a5eee356;box-shadow:inset 0 0 0 1px #adf2e7b3}
+.az-flow-card strong {font-size:clamp(1rem,2.4cqi,1.5rem);line-height:1.15;overflow-wrap:anywhere}
+.az-flow-kind,.az-flow-role {color:#b2e4e3;font-size:.75rem;font-weight:700}
+.az-flow-kind {letter-spacing:.1em;text-transform:uppercase}
+.az-flow-copy,.az-flow-tip {font-size:clamp(.75rem,1.45cqi,1rem);line-height:1.32;color:#c5d6dd}
+.az-flow-copy {display:block}
+.az-flow-metrics {display:flex;flex-wrap:wrap;gap:.17rem .55rem;margin-top:auto;padding-top:.2rem;color:#cff1ef;font-size:clamp(.69rem,1.35cqi,.875rem);font-weight:750}
+.az-flow-metrics span {white-space:nowrap}
+.az-flow-card svg {width:100%;min-height:45px;max-height:112px;display:block;background:#0b1924;border-radius:4px}
+.az-flow-route {fill:none;stroke:#cfefe8;stroke-width:16;stroke-linecap:round;stroke-linejoin:round}
+.az-flow-route--1 {stroke:#f2bb78}
+.az-flow-base {fill:#f2ba77;stroke:#fff0d5;stroke-width:6}
+.az-flow-entrance {fill:#132330;stroke:#bff5e7;stroke-width:7}
+.az-flow-props {fill:#506c78;opacity:.8}
+.az-flow-map-info {display:grid;gap:4px}
+.az-flow-tip {text-align:center}
+.az-flow-error {
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:min(95%,31rem);padding:1rem;background:#122a3a;border:1px solid var(--az-flow-line);border-radius:10px;
+}
+.ark-layout[data-slice-phase="battle"] {grid-template-rows:minmax(0,1fr)}
+.ark-layout[data-slice-phase="battle"] > .az-mast,.ark-layout[data-slice-phase="battle"] > .az-bottom-bar {display:none}
+.az-slice-battle-view {position:absolute;inset:0;min-block-size:0;min-inline-size:0;overflow:hidden}
+@container ark-game (max-height:430px) {
+  .az-flow-launch {inline-size:min(39%,245px);bottom:6%;padding:10px}
+  .az-flow-launch h1 {font-size:clamp(1.65rem,6.1cqi,3.1rem)}
+  .az-flow-launch p {margin:.15rem 0 .55rem;font-size:.89rem}
+  .az-flow-kicker {font-size:.62rem}
+  .az-flow-setup {--az-flow-pad:6px;border-radius:7px;inset:3px 0}
+  .az-flow-steps {font-size:.68rem}
+  .az-flow-head {gap:8px}
+  .az-flow-head h1 {font-size:clamp(1.1rem,2.9cqi,1.55rem)}
+  .az-flow-role,.az-flow-kind {font-size:.68rem}
+  .az-flow-metrics {gap:0 .4rem}
+  .az-flow-card svg {max-height:66px}
+}
+@container ark-game (max-height:340px) {
+  .az-flow-tip {display:none}
+  .az-flow-card svg {max-height:51px}
+  .az-flow-map-info {gap:2px}
+}

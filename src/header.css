@@ -1,8 +1,22 @@
-/* Quiet scene chrome, not a control or a label. */
-.az-mast {
-  block-size: clamp(13px, calc(var(--ark-height, 100vh) * .032), 23px);
+/* The Tidewatch trim is decorative: no controls, labels, or focus targets. */
+.az-mast,
+.az-bottom-bar {
+  --az-hud-edge: #7793a380;
   min-inline-size: 0;
-  background: linear-gradient(180deg, #07121c63, #07121c10);
-  border-block-end: 1px solid #d3e5e32b;
+  border: 1px solid #4f65768c;
+  background:
+    linear-gradient(90deg, #293e4ae8, #192936f5 28%, #192936f5 72%, #293e4ae8),
+    #182735;
+  box-shadow: inset 0 2px 0 #c9dfdf17, inset 0 -2px 0 #070e16b3;
   pointer-events: none;
+}
+
+.az-mast {
+  block-size: clamp(22px, calc(var(--ark-height, 100vh) * .045), 36px);
+  border-block-end-color: var(--az-hud-edge);
+}
+
+.az-bottom-bar {
+  block-size: clamp(24px, calc(var(--ark-height, 100vh) * .054), 44px);
+  border-block-start-color: var(--az-hud-edge);
 }

@@ -1,0 +1,262 @@
+import { WORLD, MAPS, DIFFICULTIES, OPERATORS, ENEMIES } from './slice-data.js';
+
+const STEP = 1 / 60;
+const EPS = 1e-8;
+const range2 = (x, y, u, v) => (x-u)**2 + (y-v)**2;
+const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
+const reject = (code, reason) => ({ ok: false, code, reason });
+
+function preparePath(path) {
+  let length = 0;
+  const segments = path.points.slice(1).map(([bx, by], i) => {
+    const [ax, ay] = path.points[i], dx = bx - ax, dy = by - ay;
+    const start = length, size = Math.hypot(dx, dy);
+    length += size;
+    return { ax, ay, dx, dy, start, size };
+  });
+  return { id:path.id, segments, length };
+}
+function nearPath(x, y, r, paths) {
+  return paths.some(path => path.segments.some(s => {
+    const p = clamp(((x-s.ax)*s.dx + (y-s.ay)*s.dy)/(s.size*s.size), 0, 1);
+    return range2(x,y,s.ax+p*s.dx,s.ay+p*s.dy) < r*r;
+  }));
+}
+function atDistance(path, distance) {
+  const s = path.segments.find(v => distance < v.start+v.size) ?? path.segments.at(-1);
+  const t = clamp((distance-s.start)/s.size, 0, 1);
+  return [s.ax+s.dx*t,s.ay+s.dy*t];
+}
+function compileWave(groups, nPaths) {
+  return groups.flatMap((g,j) => Array.from({ length:g.count }, (_,i) => ({
+    type:g.type, at:g.at+g.interval*i, route:g.route==='alternate' ? i%nPaths : g.route,
+    serial:j*100+i
+  }))).sort((a,b) => a.at-b.at || a.serial-b.serial);
+}
+const fixed = n => Math.round(n * 1e6) / 1e6;
+
+export function createSliceBattle({ mapId='harbor', difficultyId='standard', rosterIds=Object.keys(OPERATORS) }={}) {
+  const map=Object.hasOwn(MAPS,mapId) ? MAPS[mapId] : null;
+  const tuning=Object.hasOwn(DIFFICULTIES,difficultyId) ? DIFFICULTIES[difficultyId] : null;
+  if(!map || !tuning) throw new RangeError('Choose a known ArkZone map and difficulty.');
+  if(!Array.isArray(rosterIds) || !rosterIds.length || new Set(rosterIds).size!==rosterIds.length ||
+      rosterIds.some(id=>!Object.hasOwn(OPERATORS,id))) throw new RangeError('Choose at least one known, unique operator.');
+  const paths=map.paths.map(preparePath);
+  const state={
+    phase:'prepare',mapId,difficultyId,rosterIds:[...rosterIds],
+    dp:tuning.startDp,maxDp:tuning.maxDp,dpRate:tuning.dpRate,
+    integrity:tuning.maxIntegrity,maxIntegrity:tuning.maxIntegrity,unitCap:tuning.unitCap,
+    wave:1,totalWaves:map.waves.length,waveSpawned:0,waveTotal:0,
+    units:[],enemies:[],events:[],time:0,telegraph:null,outcomeReason:null,
+    stats:{ kills:0, leaks:0, spent:0, retreats:0, bossPhaseSeen:0, defeatedBoss:false }
+  };
+  let nextId=1,nextEvent=1,accumulator=0,stepCounter=0,waveTime=0,queue=[];
+  const recentLimit=100;
+  function event(type, payload={}) {
+    state.events.push({ id:nextEvent++, type, time:state.time, ...payload });
+    if(state.events.length>recentLimit) state.events.splice(0,state.events.length-recentLimit);
+  }
+  function placement(opId,x,y) {
+    const op=Object.hasOwn(OPERATORS,opId) ? OPERATORS[opId] : null;
+    if(!op || !state.rosterIds.includes(opId)) return reject('roster','Operator is not in this squad.');
+    if(!['prepare','wave'].includes(state.phase)) return reject('ended','This defense has ended.');
+    if(!Number.isFinite(x) || !Number.isFinite(y)) return reject('bounds','Choose a position on the board.');
+    const edge=op.radius+WORLD.edgeClearance;
+    if(x<edge||x>WORLD.width-edge||y<edge||y>WORLD.height-edge) {
+      return reject('bounds','Move fully inside the deployment area.');
+    }
+    if(nearPath(x,y,op.radius+map.trackWidth/2+2,paths)) return reject('track','Keep the enemy routes clear.');
+    if(map.obstacles.some(o => range2(x,y,clamp(x,o.x,o.x+o.width),clamp(y,o.y,o.y+o.height)) < (op.radius+2)**2)) {
+      return reject('obstacle','The harbor structure blocks this position.');
+    }
+    if(state.units.some(u => range2(x,y,u.x,u.y) < (op.radius+u.radius+WORLD.unitSpacing)**2)) {
+      return reject('overlap','Leave room around that operator.');
+    }
+    if(state.units.length>=tuning.unitCap) return reject('limit','Deployment limit reached.');
+    if(state.units.filter(u=>u.operatorId===opId).length>=op.maxCopies) return reject('copies','No more copies of this operator.');
+    if(state.dp+EPS<op.cost) return reject('dp','Not enough deployment points.');
+    return { ok:true,x,y,cost:op.cost,range:op.range,radius:op.radius };
+  }
+  function deploy(opId,x,y) {
+    const result=placement(opId,x,y);
+    if(!result.ok) return result;
+    const op=OPERATORS[opId], id=nextId++;
+    state.dp=fixed(state.dp-op.cost);
+    state.stats.spent+=op.cost;
+    state.units.push({ id,operatorId:opId,x,y,radius:op.radius,range:op.range,spent:op.cost,cost:op.cost,
+      maxHp:op.hp,hp:op.hp,cooldown:.34 });
+    event('deploy',{ unitId:id,operatorId:opId,x,y });
+    return { ok:true,unitId:id };
+  }
+  function retreat(unitId) {
+    if(!['prepare','wave'].includes(state.phase)) return reject('ended','This defense has ended.');
+    const i=state.units.findIndex(u=>u.id===unitId);
+    if(i<0) return reject('unit','Choose an operator on the board.');
+    const [u]=state.units.splice(i,1);
+    const refund=Math.floor(u.spent*.48);
+    state.dp=fixed(Math.min(state.maxDp,state.dp+refund));
+    state.stats.retreats++;
+    event('retreat',{ unitId:u.id,operatorId:u.operatorId,x:u.x,y:u.y,refund });
+    return { ok:true,refund,unitId:u.id };
+  }
+  function startWave() {
+    if(state.phase!=='prepare') return reject('phase','The next wave cannot start yet.');
+    queue=compileWave(map.waves[state.wave-1],paths.length);
+    waveTime=0;
+    accumulator=0;
+    state.waveSpawned=0;
+    state.waveTotal=queue.length;
+    state.phase='wave';
+    event('wave-start',{ wave:state.wave,count:queue.length });
+    return { ok:true,wave:state.wave };
+  }
+  function spawn(entry) {
+    const spec=ENEMIES[entry.type], route=paths[entry.route];
+    const maxHp=Math.ceil(spec.hp*tuning.healthScale);
+    const [x,y]=atDistance(route,0);
+    const enemy={
+      id:nextId++,type:entry.type,x,y,radius:spec.radius,hp:maxHp,maxHp,
+      speed:spec.speed*tuning.speedScale,phase:1,routeId:route.id,routeIndex:entry.route,
+      distance:0,routeLength:route.length,slowRemaining:0,slowFactor:1,nextPulse:4.65
+    };
+    state.enemies.push(enemy);
+    state.waveSpawned++;
+    event('spawn',{ enemyId:enemy.id,enemyType:enemy.type,x,y });
+    if(entry.type==='boss') state.stats.bossPhaseSeen=1;
+  }
+  function target(u) {
+    let best=null;
+    for(const e of state.enemies) {
+      if(e.hp<=0 || e.x<0 || range2(u.x,u.y,e.x,e.y) > (u.range+e.radius*.42)**2) continue;
+      if(!best||e.distance/e.routeLength > best.distance/best.routeLength+EPS) best=e;
+    }
+    return best;
+  }
+  function strike(u, victim, spec) {
+    const enemies=spec.splash ? state.enemies.filter(e=>e.hp>0 && range2(e.x,e.y,victim.x,victim.y)<=spec.splash**2) : [victim];
+    for(const e of enemies) {
+      const armor=e.type==='boss'&&e.phase===2 ? .8 : 1;
+      e.hp=fixed(Math.max(0,e.hp-spec.damage*armor*(e===victim ? 1 : .82)));
+      if(spec.slowTime) {
+        e.slowRemaining=e.type==='boss' ? spec.slowTime*.7 : spec.slowTime;
+        e.slowFactor=e.type==='boss' ? .81 : spec.slowFactor;
+      }
+      if(e.type==='boss'&&e.phase===1&&e.hp>0&&e.hp/e.maxHp<=.55) {
+        e.phase=2;
+        e.nextPulse=Math.min(e.nextPulse,1.5);
+        state.stats.bossPhaseSeen=2;
+        event('boss-phase',{ phase:2,enemyId:e.id,x:e.x,y:e.y,name:'Furnace wake' });
+      }
+    }
+    event('shot',{ unitId:u.id,operatorId:u.operatorId,x:u.x,y:u.y,targetX:victim.x,targetY:victim.y,
+      enemyId:victim.id,splash:spec.splash||0 });
+  }
+  function bossPulse() {
+    const boss=state.enemies.find(e=>e.type==='boss'&&e.hp>0);
+    if(!boss) { state.telegraph=null; return; }
+    if(boss.x<0) return;
+    if(state.telegraph) {
+      const t=state.telegraph;
+      t.remaining=Math.max(0,t.remaining-STEP);
+      if(t.remaining<=EPS) {
+        state.telegraph=null;
+        const damage=Math.round(t.damage*tuning.pulseScale);
+        event('impact',{ x:t.x,y:t.y,radius:t.radius,enemyId:boss.id,damage });
+        state.units=state.units.filter(u=>{
+          if(range2(u.x,u.y,t.x,t.y)>(t.radius+u.radius*.28)**2) return true;
+          u.hp=Math.max(0,u.hp-damage);
+          if(u.hp>0) return true;
+          event('destroy',{ unitId:u.id,operatorId:u.operatorId,x:u.x,y:u.y });
+          return false;
+        });
+      }
+      return;
+    }
+    boss.nextPulse-=STEP;
+    if(boss.nextPulse>0) return;
+    const phase2=boss.phase===2,radius=phase2?79:68,total=phase2?1.18:1.48;
+    const eligible=state.units.filter(u=>range2(u.x,u.y,boss.x,boss.y) <= (phase2?268:235)**2);
+    const aim=eligible.map(u=>({ u,score:eligible.filter(other=>range2(u.x,u.y,other.x,other.y)<=radius**2).length }))
+      .sort((a,b)=>b.score-a.score || range2(a.u.x,a.u.y,boss.x,boss.y)-range2(b.u.x,b.u.y,boss.x,boss.y) || a.u.id-b.u.id)[0]?.u;
+    if(!aim) { boss.nextPulse=.9; return; }
+    const { x,y }=aim,damage=phase2?56:32;
+    state.telegraph={ x,y,radius,remaining:total,total,enemyId:boss.id,damage,phase:boss.phase };
+    event('telegraph',{ x,y,radius,total,enemyId:boss.id,phase:boss.phase });
+    boss.nextPulse=phase2?3.35:4.55;
+  }
+  function outcome(phase, reason) {
+    state.phase=phase;
+    state.outcomeReason=reason;
+    state.telegraph=null;
+    event('battle-end',{ phase, reason, integrity:state.integrity,wave:state.wave });
+  }
+  function step() {
+    state.time=fixed(++stepCounter*STEP);
+    waveTime+=STEP;
+    state.dp=fixed(Math.min(state.maxDp,state.dp+tuning.dpRate*STEP));
+    while(queue.length&&queue[0].at<=waveTime+EPS) spawn(queue.shift());
+    bossPulse();
+    for(const u of state.units) {
+      u.cooldown=Math.max(0,u.cooldown-STEP);
+      if(u.cooldown>EPS) continue;
+      const victim=target(u);
+      if(!victim) continue;
+      const spec=OPERATORS[u.operatorId];
+      strike(u,victim,spec);
+      u.cooldown=spec.attackInterval;
+    }
+    const alive=[];
+    let bossEscaped=false;
+    for(const e of state.enemies) {
+      if(e.hp<=0) {
+        state.stats.kills++;
+        if(e.type==='boss') state.stats.defeatedBoss=true;
+        state.dp=fixed(Math.min(state.maxDp,state.dp+ENEMIES[e.type].bounty));
+        event('kill',{ enemyId:e.id,enemyType:e.type,x:e.x,y:e.y });
+        continue;
+      }
+      const speed=e.speed*(e.phase===2?1.29:1)*(e.slowRemaining>0?e.slowFactor:1);
+      e.slowRemaining=Math.max(0,e.slowRemaining-STEP);
+      e.distance+=speed*STEP;
+      const route=paths[e.routeIndex];
+      [e.x,e.y]=atDistance(route,e.distance);
+      if(e.distance+EPS>=route.length) {
+        const spec=ENEMIES[e.type];
+        state.stats.leaks++;
+        if(spec.defeatOnEscape) {
+          bossEscaped=true;
+          event('boss-escaped',{ enemyId:e.id,enemyType:e.type,x:map.base.x,y:map.base.y });
+        } else {
+          const loss=Math.ceil(spec.leak*tuning.leakScale-EPS);
+          state.integrity=Math.max(0,state.integrity-loss);
+          event('leak',{ enemyId:e.id,enemyType:e.type,x:map.base.x,y:map.base.y,loss });
+        }
+      } else alive.push(e);
+    }
+    state.enemies=alive;
+    if(state.telegraph&&!state.enemies.some(e=>e.id===state.telegraph.enemyId)) state.telegraph=null;
+    if(bossEscaped) { outcome('lost','boss-escaped'); return; }
+    if(state.integrity<=0) { outcome('lost','integrity-depleted'); return; }
+    if(queue.length||alive.length) return;
+    event('wave-clear',{ wave:state.wave });
+    if(state.wave>=state.totalWaves) { outcome('won','quay-secured'); return; }
+    state.phase='prepare';
+    state.wave++;
+    state.waveSpawned=0;
+    state.waveTotal=0;
+    state.dp=fixed(Math.min(state.maxDp,state.dp+tuning.breakDp));
+    for(const u of state.units) u.hp=Math.min(u.maxHp,u.hp+12);
+  }
+  function tick(dt) {
+    if(state.phase!=='wave'||!Number.isFinite(dt)||dt<=0) return state;
+    // RAF clients should pass seconds; prevent a suspended tab from fast-forwarding the defense.
+    accumulator+=Math.min(dt,1);
+    while(accumulator+EPS>=STEP && state.phase==='wave') {
+      accumulator-=STEP;
+      step();
+    }
+    if(state.phase!=='wave') accumulator=0;
+    return state;
+  }
+  return { state,placement,deploy,retreat,startWave,tick };
+}

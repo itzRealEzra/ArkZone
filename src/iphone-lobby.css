@@ -1,4 +1,4 @@
-/* The empty lobby stays within the logical landscape frame and its safe area. */
+/* The HUD bars and center stage share the logical landscape safe area. */
 .ark-shell {
   width: 100%;
   height: var(--ark-height, 100svh);
@@ -9,7 +9,7 @@
 
 .ark-layout {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
   grid-template-columns: minmax(0, 1fr);
   height: 100%;
   min-height: 0;

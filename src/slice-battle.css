@@ -1,0 +1,29 @@
+.slice-battle{height:100%;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;background:#0a1724;color:#edf6f8;border:1px solid #62829883;isolation:isolate;container:sb-game / size;position:relative;box-shadow:0 16px 58px #020a12a8;font-size:clamp(12px,2.8cqh,16px)}
+.slice-battle button{min-height:44px;border:1px solid #6b8b9aa0;border-radius:4px;background:#172d3d;color:#ecf6f5;font:inherit;font-weight:700;padding:4px 10px;line-height:1.1;cursor:pointer}
+.slice-battle button:disabled{opacity:.44;cursor:default}
+.slice-battle .sb-primary{background:#85e2d7;color:#08272f;border-color:#a8fff0}
+.sb-header{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:clamp(6px,1.8cqw,18px);padding:4px clamp(8px,2cqw,18px);background:#102333;border-bottom:1px solid #50748a}
+.sb-title{display:grid;line-height:1.06;min-width:0}.sb-title strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1.17em}.sb-title small{color:#beccdb;margin-top:4px}
+.sb-stats{display:flex;gap:clamp(9px,1.8cqw,26px);white-space:nowrap;text-align:center}.sb-stats>span{display:grid;color:#afc7d7;font-size:.82em;letter-spacing:.04em;line-height:1.2}.sb-stats strong{color:#e2f9f7;font-size:1.2em;letter-spacing:0;font-variant-numeric:tabular-nums}
+.sb-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(116px, min(26%, 223px));min-height:0;overflow:hidden;position:relative}
+.sb-arena{width:100%;height:100%;min-width:0;min-height:0;display:grid;place-items:center;container:sb-arena / size;background:#07101c}
+.sb-field{display:block;width:min(100cqw, calc(100cqh * 16 / 9));aspect-ratio:16 / 9;max-height:100cqh;background:#12273c;touch-action:manipulation;cursor:crosshair;box-shadow:0 0 0 1px #79a6be55}
+.sb-field:focus-visible{outline-offset:-3px}
+.sb-side{display:flex;flex-direction:column;min-height:0;justify-content:center;gap:6px;padding:7px;background:#111f2e;border-left:1px solid #4c7086}
+.sb-roster{display:grid;gap:4px;align-content:start}.slice-battle .sb-pick{display:grid;grid-template-columns:minmax(24px,40px) 1fr;align-items:center;column-gap:4px;text-align:left;padding:1px 5px;overflow:hidden}
+.sb-pick[aria-pressed=true]{border-color:#9cf6ee;background:#23444c}
+.sb-pick img{width:100%;height:40px;object-fit:contain}.sb-pick img[hidden]{display:none}.sb-pick img[hidden]+span{grid-column:1 / -1}
+.sb-pick span{display:grid;min-width:0}.sb-pick strong,.sb-pick small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sb-pick small{color:#c3d3dd;font-size:.79em;margin-top:3px}
+.sb-detail{min-height:2.3em;font-size:.84em;color:#c3d8e2;line-height:1.17}
+.sb-choose{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.sb-choose button{padding-inline:4px}
+.sb-footer{display:flex;justify-content:space-between;gap:6px;align-items:center;min-height:22px;background:#102333;border-top:1px solid #50748a;padding:3px 10px;color:#d6e8eb;font-size:.82em;line-height:1.13}
+.sb-footer p{margin:0}.sb-footer span{white-space:nowrap;color:#9ec1d1}
+.sb-result{position:absolute;inset:0;display:grid;place-items:center;background:#061421d9}
+.sb-result[hidden]{display:none}
+.sb-result>div{text-align:center;border:1px solid #8baab9c4;background:#142a38;padding:clamp(14px,4cqw,32px);border-radius:6px;box-shadow:0 14px 48px #020913aa}
+.sb-result strong{display:block;font-size:clamp(20px,6cqh,36px);line-height:1.1}
+.sb-result p{margin:7px 0 14px}
+@container sb-game (max-height:330px){.sb-side{justify-content:space-around;padding:3px 5px;gap:3px}.sb-roster{gap:2px}.sb-pick img{height:34px}.sb-detail{min-height:1.07em}.sb-footer{padding-block:2px}}
+@container sb-game (max-height:282px){.sb-side{min-width:0}.sb-roster{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}.slice-battle .sb-pick{grid-template-columns:1fr;place-items:center;text-align:center;min-width:0;padding:1px}.sb-pick img{height:21px}.sb-pick small{display:none}.sb-pick span{width:100%}.sb-pick strong{font-size:10px}}
+@container sb-game (max-width:590px){.sb-title small{display:none}.sb-footer span{display:none}.sb-stats{gap:7px}}

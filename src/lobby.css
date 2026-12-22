@@ -15,3 +15,21 @@
 @container ark-game (max-width: 700px) {
   .az-showcase { inset-inline: 40% 2%; }
 }
+
+/* Render in logical (pre-rotation) pixels; make neither canvas nor fallback
+   alter layout, capture touch, or contribute intrinsic scroll dimensions. */
+[data-live2d-stage] {
+  overflow: hidden;
+}
+[data-live2d-stage] > canvas,
+[data-live2d-stage] > img {
+  display: block;
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+}
+[data-live2d-stage] > img {
+  object-fit: contain;
+}
