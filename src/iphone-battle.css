@@ -1,0 +1,216 @@
+/*
+ * Breakwater fills the current visual viewport. The middle grid track owns
+ * the available play area, so header/footer changes never shift pad targets.
+ * The runtime can provide pixel values for the visual viewport and safe areas.
+ */
+html:has(#ark-battle), body:has(#ark-battle) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+#ark-battle {
+  --ark-battle-top-inset: max(6px, var(--ark-safe-top, env(safe-area-inset-top, 0px)));
+  --ark-battle-right-inset: max(10px, var(--ark-safe-right, env(safe-area-inset-right, 0px)));
+  --ark-battle-bottom-inset: max(6px, var(--ark-safe-bottom, env(safe-area-inset-bottom, 0px)));
+  --ark-battle-left-inset: max(10px, var(--ark-safe-left, env(safe-area-inset-left, 0px)));
+  --ark-battle-gap: clamp(5px, 1.4vh, 12px);
+  --ark-battle-reserved: 126px;
+
+  position: fixed;
+  inset: 0 0 auto;
+  width: var(--ark-width, 100%);
+  max-width: 100%;
+  height: 100vh;
+  height: var(--ark-height, 100dvh);
+  min-height: 0;
+  min-block-size: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  justify-content: stretch;
+  align-items: stretch;
+  justify-items: center;
+  gap: var(--ark-battle-gap);
+  padding: var(--ark-battle-top-inset) var(--ark-battle-right-inset)
+    var(--ark-battle-bottom-inset) var(--ark-battle-left-inset);
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+#ark-battle .ark-battle-top,
+#ark-battle .ark-battle-controls {
+  width: min(100%, 1200px);
+  min-width: 0;
+  justify-self: center;
+  align-self: center;
+  display: flex;
+  flex-wrap: nowrap;
+}
+
+#ark-battle .ark-battle-back,
+#ark-battle .ark-battle-actions button {
+  min-width: 44px;
+  min-height: 44px;
+  flex-shrink: 0;
+  touch-action: manipulation;
+}
+
+#ark-battle .ark-battle-back:focus-visible,
+#ark-battle .ark-battle-actions button:focus-visible,
+#ark-battle .ark-pad:focus-visible {
+  outline-offset: 2px;
+}
+
+#ark-battle .ark-battle-title h1 {
+  font-size: clamp(17px, 3vw, 29px);
+}
+
+#ark-battle .ark-battle-feed p {
+  overflow-wrap: anywhere;
+}
+
+#ark-battle .ark-battle-viewport {
+  container-type: size;
+  min-block-size: 0;
+  min-inline-size: 0;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+
+#ark-battle .ark-battle-field {
+  /* Non-container-unit Safari: reserve measured space for two control rows. */
+  width: min(100%, 1200px, calc(max(0px, var(--ark-height, 100vh)
+    - var(--ark-battle-top-inset) - var(--ark-battle-bottom-inset)
+    - var(--ark-battle-reserved)) * 1.77777778));
+  max-width: 100%;
+  max-height: 100%;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  outline: 1px solid #82a0b072;
+  outline-offset: -1px;
+}
+
+/* Maintain the same device-space transform for the canvas and DOM pad layer. */
+@supports (width: 1cqh) {
+  #ark-battle .ark-battle-field {
+    width: min(100cqw, 177.7777778cqh, 1200px);
+  }
+}
+
+#ark-battle[data-phase="victory"] [data-battle-action="deploy"],
+#ark-battle[data-phase="victory"] [data-battle-action="launch"],
+#ark-battle[data-phase="defeat"] [data-battle-action="deploy"],
+#ark-battle[data-phase="defeat"] [data-battle-action="launch"] {
+  display: none;
+}
+
+@media (orientation: landscape) and (max-height: 490px) {
+  #ark-battle {
+    --ark-battle-gap: 5px;
+    --ark-battle-reserved: 106px;
+    --ark-battle-top-inset: max(4px, var(--ark-safe-top, env(safe-area-inset-top, 0px)));
+    --ark-battle-bottom-inset: max(4px, var(--ark-safe-bottom, env(safe-area-inset-bottom, 0px)));
+  }
+
+  #ark-battle .ark-battle-top,
+  #ark-battle .ark-battle-controls {
+    gap: clamp(6px, 1.35vw, 11px);
+  }
+
+  #ark-battle .ark-battle-title h1 {
+    font-size: clamp(15px, 2.8vw, 21px);
+  }
+
+  #ark-battle .ark-battle-title > span,
+  #ark-battle .ark-battle-feed > span {
+    font-size: 9px;
+    letter-spacing: .08em;
+  }
+
+  #ark-battle .ark-battle-feed p {
+    font-size: 11px;
+    line-height: 1.15;
+  }
+
+  #ark-battle .ark-battle-back,
+  #ark-battle .ark-battle-actions button {
+    font-size: 12px;
+    padding-inline: clamp(6px, 1.25vw, 11px);
+  }
+
+  #ark-battle .ark-battle-meters span {
+    font-size: 9px;
+    padding: 3px 6px;
+  }
+
+  #ark-battle .ark-battle-meters b {
+    font-size: 14px;
+  }
+}
+
+@media (orientation: landscape) and (max-width: 630px) and (max-height: 425px) {
+  #ark-battle .ark-battle-title > span { display: none; }
+
+  #ark-battle .ark-battle-feed > span {
+    font-size: 8px;
+    letter-spacing: .045em;
+  }
+
+  #ark-battle .ark-battle-meters span {
+    padding-inline: 4px;
+  }
+}
+
+@media (orientation: portrait) and (max-width: 760px) {
+  #ark-battle {
+    --ark-battle-gap: 8px;
+    --ark-battle-reserved: 198px;
+  }
+
+  #ark-battle .ark-battle-top {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 7px;
+  }
+
+  #ark-battle .ark-battle-title {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    min-width: 0;
+  }
+
+  #ark-battle .ark-battle-title h1 { font-size: 23px; }
+
+  #ark-battle .ark-battle-meters {
+    justify-content: end;
+    gap: 3px;
+  }
+
+  #ark-battle .ark-battle-meters span { padding-inline: 5px; }
+
+  #ark-battle .ark-battle-back,
+  #ark-battle .ark-battle-actions button {
+    font-size: 13px;
+    padding-inline: 8px;
+  }
+
+  #ark-battle .ark-battle-controls {
+    display: grid;
+    gap: 5px;
+  }
+
+  #ark-battle .ark-battle-actions {
+    width: 100%;
+    min-width: 0;
+    justify-content: flex-start;
+  }
+
+  #ark-battle .ark-battle-actions button {
+    flex: 1 1 auto;
+  }
+}

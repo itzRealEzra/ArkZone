@@ -1,0 +1,9 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+artifacts/qa/
+.env*
+tests/evidence/
+tests/landscape-evidence/
+tests/iphone-evidence/

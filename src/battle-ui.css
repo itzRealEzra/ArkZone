@@ -1,0 +1,26 @@
+#ark-battle{--line:#728fa05c;--amber:#ffc081;position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;gap:9px;padding:10px max(12px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 60% 20%,#183143,#071320 66%);color:#f3f5ed}
+.ark-battle-top,.ark-battle-controls{width:min(100%,1200px);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ark-battle-title{flex:1;min-width:0}.ark-battle-title>span,.ark-battle-feed>span{font:700 11px/1.15 ui-monospace,monospace;letter-spacing:.11em;color:#ffcf9b}
+.ark-battle-title h1{font-size:clamp(17px,3.2vw,32px);margin:2px 0;line-height:1.05;letter-spacing:-.035em}
+.ark-battle-top button,.ark-battle-actions button{font-weight:700;color:#eaf3f3;background:#132736;border:1px solid var(--line);border-radius:4px;min-height:44px;padding:5px 11px;cursor:pointer;white-space:nowrap}
+.ark-battle-meters{display:flex;flex-shrink:0;gap:4px}.ark-battle-meters span{display:grid;gap:2px;font:700 10px/1.15 ui-monospace,monospace;color:#b4c4cf;padding:5px 8px;border:1px solid var(--line);background:#101f2e}
+.ark-battle-meters b{font:750 16px/1.1 system-ui,sans-serif;color:#f1f6f3}
+.ark-battle-viewport{width:100%;min-width:0;display:grid;place-items:center;flex:1}
+.ark-battle-field{width:min(100%,1200px,calc((100svh - 132px) * 1.7777778));aspect-ratio:16/9;position:relative;overflow:hidden;isolation:isolate;background:#142833 url('/assets/battle-bg.webp') center/cover no-repeat;border:1px solid #82a0b072;box-shadow:0 4px 24px #0008}
+#ark-stage,.ark-battle-slots{position:absolute;inset:0}
+#ark-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.ark-battle-slots{pointer-events:none}
+.ark-pad{pointer-events:auto;position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;border:none;background:transparent;color:#e8fff8;display:grid;place-items:center;cursor:pointer;touch-action:manipulation;padding:0}
+.ark-pad span{display:grid;place-items:center;align-self:end;transform:translateY(2px);border:1px solid #8addd8;border-radius:3px;width:21px;height:17px;background:#082733c9;font:700 10px/1 ui-monospace,monospace}
+.ark-pad[aria-pressed=true] span{background:#ffc081;color:#131d24;border-color:#ffdfab;box-shadow:0 0 9px #ffce8088}
+.ark-pad--used span{border-color:#ffe0b3}
+.ark-battle-result{position:absolute;z-index:2;inset:0;display:grid;align-content:center;justify-content:center;color:#fff0d2;background:#061325ad;text-align:center;pointer-events:none}
+.ark-battle-result strong{font-size:clamp(23px,4vw,47px);letter-spacing:-.04em}
+.ark-battle-feed{min-width:0}.ark-battle-feed p{margin:1px 0;color:#d4e4eb;font-size:13px;line-height:1.15}
+.ark-battle-actions{display:flex;gap:5px;align-items:center;flex-shrink:0}
+.ark-battle-actions button[data-battle-action=launch],.ark-battle-actions button[data-battle-action=retry]{color:#17252c;background:#ffc081;border-color:#ffdca2}
+.ark-battle-actions button:disabled{opacity:.48;cursor:default}
+#ark-battle [hidden],.ark-shell[hidden]{display:none!important}
+@media (max-height:490px) and (orientation:landscape){#ark-battle{gap:5px;padding-top:5px;padding-bottom:5px}.ark-battle-field{width:min(calc((100svh - 124px) * 1.7777778),100%)}.ark-battle-title h1{font-size:20px}.ark-battle-top button,.ark-battle-actions button{font-size:12px;min-height:44px}.ark-battle-feed p{font-size:11px}}
+@media (orientation:portrait) and (max-width:760px){#ark-battle{justify-content:center}.ark-battle-top,.ark-battle-controls{flex-wrap:wrap}.ark-battle-title{min-width:40%}.ark-battle-viewport{flex:none}.ark-battle-field{width:100%}.ark-battle-actions{width:100%;justify-content:center}.ark-battle-feed p{margin-bottom:5px}}
+

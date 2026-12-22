@@ -1,0 +1,145 @@
+{
+  "lobby-body": {
+    "original_cell_index": 0,
+    "sizes": [
+      450,
+      567
+    ],
+    "transparent": [
+      0,
+      255
+    ]
+  },
+  "lobby-head": {
+    "original_cell_index": 1,
+    "sizes": [
+      571,
+      495
+    ],
+    "transparent": [
+      0,
+      255
+    ]
+  },
+  "lobby-blink": {
+    "original_cell_index": 2,
+    "sizes": [
+      570,
+      496
+    ],
+    "transparent": [
+      0,
+      255
+    ]
+  },
+  "lobby-scarf": {
+    "original_cell_index": 3,
+    "sizes": [
+      572,
+      459
+    ],
+    "transparent": [
+      0,
+      255
+    ]
+  },
+  "chibi-head": {
+    "original_cell_index": 0,
+    "sizes": [
+      360,
+      321
+    ],
+    "transparent": [
+      0,
+      255
+    ]
+  },
+  "chibi-body": {
+    "original_cell_index": 1,
+    "sizes": [
+      360,
+      339
+    ],
+    "transparent": [
+      0,
+      255
+    ]
+  },
+  "chibi-scarf": {
+    "original_cell_index": 2,
+    "sizes": [
+      360,
+      213
+    ],
+    "transparent": [
+      0,
+      255
+    ]
+  },
+  "chibi-arm-l": {
+    "original_cell_index": 3,
+    "sizes": [
+      143,
+      360
+    ],
+    "transparent": [
+      0,
+      255
+    ]
+  },
+  "chibi-arm-r": {
+    "original_cell_index": 4,
+    "sizes": [
+      143,
+      360
+    ],
+    "transparent": [
+      0,
+      255
+    ]
+  },
+  "chibi-leg-l": {
+    "original_cell_index": 5,
+    "sizes": [
+      108,
+      360
+    ],
+    "transparent": [
+      0,
+      255
+    ]
+  },
+  "chibi-leg-r": {
+    "original_cell_index": 6,
+    "sizes": [
+      105,
+      360
+    ],
+    "transparent": [
+      0,
+      255
+    ]
+  },
+  "chibi-radio": {
+    "original_cell_index": 7,
+    "sizes": [
+      141,
+      332
+    ],
+    "transparent": [
+      0,
+      255
+    ]
+  },
+  "chibi-bag": {
+    "original_cell_index": 8,
+    "sizes": [
+      237,
+      261
+    ],
+    "transparent": [
+      0,
+      255
+    ]
+  }
+}

@@ -1,0 +1,99 @@
+/* ArkZone / Tidewatch Division: the only universal controls in the skyline. */
+.az-mast {
+  box-sizing: border-box;
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 7px clamp(18px, 4.5vw, 84px);
+  padding-inline-start: max(clamp(18px, 4.5vw, 84px), env(safe-area-inset-left, 0px));
+  padding-inline-end: max(clamp(18px, 4.5vw, 84px), env(safe-area-inset-right, 0px));
+  color: #f4f2e9;
+  background: linear-gradient(90deg, rgba(10, 18, 24, .93), rgba(11, 22, 30, .83));
+  border-bottom: 1px solid rgba(189, 207, 217, .23);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  z-index: 1;
+}
+.az-mast__brand, .az-mast__operator {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 12px;
+}
+.az-mast__brandcopy, .az-mast__identity {
+  display: grid;
+  gap: 3px;
+}
+.az-mast__symbol {
+  display: inline-block;
+  flex: none;
+  background-repeat: no-repeat;
+  background-size: 200% 200%;
+}
+.az-mast__symbol--brand {
+  width: 43px;
+  height: 43px;
+  background-position: 0% 0%;
+}
+.az-mast__word {
+  font-size: 18px;
+  line-height: 1.04;
+  letter-spacing: -.025em;
+  font-weight: 850;
+}
+.az-mast__division, .az-mast__role {
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-size: 9px;
+  line-height: 1.2;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+}
+.az-mast__division { color: #bdcad0; }
+.az-mast__identity { text-align: right; }
+.az-mast__role { color: #e8ab72; }
+.az-mast__callsign {
+  font-size: 13px;
+  line-height: 1.12;
+  font-weight: 650;
+  letter-spacing: .005em;
+}
+.az-mast__control {
+  appearance: none;
+  box-sizing: border-box;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-inline-start: 4px;
+  padding: 0;
+  border: 1px solid rgba(192, 206, 216, .28);
+  border-radius: 3px;
+  background: rgba(190, 213, 224, .045);
+  color: inherit;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.az-mast__symbol--gear {
+  width: 34px;
+  height: 34px;
+  background-position: 100% 100%;
+}
+@media (hover: hover) {
+  .az-mast__control:hover { background: #26343c; border-color: #cba17f; }
+}
+.az-mast__control:active { background: #34434b; }
+.az-mast__control:focus-visible { outline: 2px solid #ffc285; outline-offset: 3px; }
+@media (max-width: 520px) {
+  .az-mast { min-height: 60px; padding-block: 6px; }
+  .az-mast__brand, .az-mast__operator { gap: 8px; }
+  .az-mast__symbol--brand { width: 37px; height: 37px; }
+  .az-mast__word { font-size: 17px; }
+  .az-mast__division, .az-mast__role { font-size: 8px; letter-spacing: .11em; }
+  .az-mast__callsign { font-size: 12px; }
+}
+@media (max-width: 320px) {
+  .az-mast__identity { display: none; }
+}
