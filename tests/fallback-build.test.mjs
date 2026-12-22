@@ -50,7 +50,14 @@ test('built lobby uses portable relative entry, isolated fallback chunk and buil
 test('the exact private runtime art survives build; no source PSD or stray asset', () => {
   const manifest = verifyTidewatchManifest(JSON.parse(text(path.join(out,'manifest.json'))));
   const refs=manifest.layers.map(x=>x.src).sort();
-  assert.equal(refs.length,17);
+  assert.equal(refs.length,20);
+  assert.deepEqual(manifest.layers.filter(x=>!x.visible).map(x=>x.name),
+    ['eye_r_lid_closed','eye_l_lid_closed']);
+  assert.deepEqual(manifest.layers.slice(3,7).map(x=>x.name),
+    ['hips_underpaint','glove_r','glove_l','torso_base']);
+  const neutral = fs.readFileSync(path.join(out,'neutral-composite.png'));
+  assert.equal(neutral.readUInt32BE(16),manifest.width);
+  assert.equal(neutral.readUInt32BE(20),manifest.height);
   assert.deepEqual(fs.readdirSync(path.join(out,'textures')).sort(),refs.map(x=>x.split('/').at(-1)));
   assert.deepEqual(fs.readdirSync(out).sort(),['manifest.json','neutral-composite.png','textures']);
   for (const ref of [...refs,'manifest.json','neutral-composite.png']) {

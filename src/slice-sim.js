@@ -1,6 +1,7 @@
 import { WORLD, MAPS, DIFFICULTIES, OPERATORS, ENEMIES } from './slice-data.js';
 
 const STEP = 1 / 60;
+const FACING_DEADBAND = 6;
 const EPS = 1e-8;
 const range2 = (x, y, u, v) => (x-u)**2 + (y-v)**2;
 const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
@@ -103,8 +104,11 @@ export function createSliceBattle({ mapId='harbor', difficultyId='standard', ros
     const op=OPERATORS[opId], id=nextId++;
     state.dp=fixed(state.dp-op.cost);
     state.stats.spent+=op.cost;
-    state.units.push({ id,operatorId:opId,x,y,radius:op.radius,range:op.range,spent:op.cost,cost:op.cost,
-      maxHp:op.hp,hp:op.hp,cooldown:.34,skillCharge:0,skillRemaining:0 });
+    const unit={ id,operatorId:opId,x,y,radius:op.radius,range:op.range,spent:op.cost,cost:op.cost,
+      maxHp:op.hp,hp:op.hp,cooldown:.34,skillCharge:0,skillRemaining:0,
+      facing:1,targetId:null,targetX:null,targetY:null };
+    if(state.phase==='wave') trackTarget(unit,target(unit));
+    state.units.push(unit);
     event('deploy',{ unitId:id,operatorId:opId,x,y });
     return { ok:true,unitId:id };
   }
@@ -181,11 +185,22 @@ export function createSliceBattle({ mapId='harbor', difficultyId='standard', ros
     }
     return best;
   }
+  function trackTarget(u, enemy) {
+    u.targetId=enemy?.id ?? null;
+    u.targetX=enemy?.x ?? null;
+    u.targetY=enemy?.y ?? null;
+    if(!enemy) return;
+    // Keep the previous facing within a narrow center band and when nothing is in range.
+    const dx=enemy.x-u.x;
+    if(dx>FACING_DEADBAND) u.facing=1;
+    else if(dx < -FACING_DEADBAND) u.facing=-1;
+  }
   function strike(u, victim, spec) {
     const enemies=spec.splash ? state.enemies.filter(e=>e.hp>0 && range2(e.x,e.y,victim.x,victim.y)<=spec.splash**2) : [victim];
     const skill=u.skillRemaining>EPS ? spec.skill : null;
     const multiplier=skill?.damageMultiplier ?? 1;
     let directDamage=0;
+    const hits=[];
     for(const e of enemies) {
       const armor=e.type==='boss'&&e.phase===2 ? .8 : 1;
       const before=e.hp;
@@ -195,6 +210,10 @@ export function createSliceBattle({ mapId='harbor', difficultyId='standard', ros
         e.slowRemaining=e.type==='boss' ? spec.slowTime*.7 : spec.slowTime;
         e.slowFactor=e.type==='boss' ? .81 : spec.slowFactor;
       }
+      const killed=e.hp<=0;
+      hits.push({ enemyId:e.id,x:e.x,y:e.y,damage:fixed(before-e.hp),killed,
+        slowRemaining:spec.slowTime&&!killed ? e.slowRemaining : 0,
+        slowFactor:spec.slowTime&&!killed ? e.slowFactor : 1 });
       if(e.type==='boss'&&e.phase===1&&e.hp>0&&e.hp/e.maxHp<=.55) {
         e.phase=2;
         e.nextPulse=Math.min(e.nextPulse,1.5);
@@ -203,7 +222,8 @@ export function createSliceBattle({ mapId='harbor', difficultyId='standard', ros
       }
     }
     event('shot',{ unitId:u.id,operatorId:u.operatorId,x:u.x,y:u.y,targetX:victim.x,targetY:victim.y,
-      enemyId:victim.id,splash:spec.splash||0,damage:directDamage,skillId:skill?.id??null });
+      enemyId:victim.id,splash:spec.splash||0,damage:directDamage,skillId:skill?.id??null,
+      facing:u.facing,hits });
   }
   function bossPulse() {
     const boss=state.enemies.find(e=>e.type==='boss'&&e.hp>0);
@@ -242,6 +262,7 @@ export function createSliceBattle({ mapId='harbor', difficultyId='standard', ros
     state.phase=phase;
     state.outcomeReason=reason;
     state.telegraph=null;
+    for(const u of state.units) trackTarget(u,null);
     event('battle-end',{ phase, reason, integrity:state.integrity,wave:state.wave });
   }
   function step() {
@@ -257,6 +278,7 @@ export function createSliceBattle({ mapId='harbor', difficultyId='standard', ros
       if(u.cooldown>EPS) continue;
       const victim=target(u);
       if(!victim) continue;
+      trackTarget(u,victim);
       strike(u,victim,spec);
       u.cooldown=spec.attackInterval;
     }
@@ -289,6 +311,8 @@ export function createSliceBattle({ mapId='harbor', difficultyId='standard', ros
       } else alive.push(e);
     }
     state.enemies=alive;
+    // Presentation sees the current live target, not the snapshot just hit or leaked.
+    for(const u of state.units) trackTarget(u,target(u));
     if(state.telegraph&&!state.enemies.some(e=>e.id===state.telegraph.enemyId)) state.telegraph=null;
     if(bossEscaped) { outcome('lost','boss-escaped'); return; }
     if(state.integrity<=0) { outcome('lost','integrity-depleted'); return; }

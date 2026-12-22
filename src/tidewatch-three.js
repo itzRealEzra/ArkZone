@@ -1,4 +1,4 @@
-/* ArkZone Tidewatch original t004 portrait, animated Three.js 2.5D layers. Not Live2D/Cubism. */
+/* ArkZone Tidewatch original t004 portrait with registered gloves/hem, animated Three.js 2.5D layers. Not Live2D/Cubism. */
 import * as THREE from 'three';
 
 const FRAME = 1000 / 30;
@@ -6,13 +6,15 @@ const PAD = 13;
 const active = new WeakMap();
 
 const ORDER = [
-  'hair_back_main', 'neckline_underpaint', 'face_neck_underpaint', 'torso_base',
+  'hair_back_main', 'neckline_underpaint', 'face_neck_underpaint',
+  'hips_underpaint', 'glove_r', 'glove_l', 'torso_base',
   'brow_r', 'brow_l', 'eye_r_white', 'eye_l_white', 'eye_r_iris_pupil', 'eye_l_iris_pupil',
   'eye_r_lid_upper_lash', 'eye_l_lid_upper_lash', 'eye_r_lid_closed', 'eye_l_lid_closed',
   'mouth_closed_study', 'hair_front_main', 'mantle_front'
 ];
 const eyeOf = id => /^eye_([rl])_/.exec(id)?.[1];
 const isClosed = id => id.endsWith('_lid_closed');
+const bodyExtends = id => id === 'hips_underpaint' || id.startsWith('glove_');
 const upper = id => id === 'face_neck_underpaint' || id.startsWith('hair_') ||
   id.startsWith('brow_') || id.startsWith('eye_') || id.startsWith('mouth_');
 
@@ -39,8 +41,8 @@ export function motionAt(seconds) {
 
 export function verifyTidewatchManifest(raw) {
   const { width, height, layers } = raw ?? {};
-  if (width !== 1024 || height !== 1050 || !Array.isArray(layers) || layers.length !== ORDER.length) {
-    throw new Error('Expected the registered 17-part Tidewatch t004 manifest');
+  if (width !== 1024 || height !== 1208 || !Array.isArray(layers) || layers.length !== ORDER.length) {
+    throw new Error('Expected the registered 20-part extended Tidewatch manifest');
   }
   const seen = new Set();
   for (const [i, part] of layers.entries()) {
@@ -96,7 +98,7 @@ async function bitmap(src, signal, win) {
 
 function meshFor(part, image) {
   const id = part.name;
-  const deforms = id === 'face_neck_underpaint' || id === 'torso_base' || id === 'mantle_front';
+  const deforms = id === 'face_neck_underpaint' || id === 'torso_base' || bodyExtends(id) || id === 'mantle_front';
   const geometry = new THREE.PlaneGeometry(part.width, part.height, deforms ? 10 : 1, deforms ? 16 : 1);
   geometry.translate(part.x + part.width / 2, -part.y - part.height / 2, 0);
   const tex = new THREE.Texture(image);
@@ -136,8 +138,8 @@ function deform(part, m, eyeCenter) {
       x += (rx - x) * weight;
       y += (ry - y) * weight;
     }
-    if (id === 'torso_base') {
-      // The collar, clasps and upper seams remain registered; only breathe gently at the lower armor.
+    if (id === 'torso_base' || bodyExtends(id)) {
+      // Keep the cuffs and hip overlap pinned to the breathing lower armor.
       const f = smooth(780, 965, y);
       x += (x - 530) * 0.004 * m.breath * f;
       y -= 1.8 * f * m.breath;
@@ -185,6 +187,11 @@ function paintSoftware(ctx, layers, eyeCenter, motion, width, height, box, ratio
       ctx.translate(0, y + split);
       ctx.transform(1, 0, cape ? motion.cloth * 0.023 : 0, 1 - motion.breath * 0.008, 0, 0);
       ctx.drawImage(image, 0, split, w, h - split, x, 0, w, h - split);
+    } else if (bodyExtends(name)) {
+      // Apply the torso's exact pinned lower-band transform to attached material.
+      ctx.translate(0, 784);
+      ctx.transform(1, 0, 0, 1 - motion.breath * 0.008, 0, 0);
+      ctx.drawImage(image, x, y - 784);
     } else {
       ctx.drawImage(image, x, y);
     }

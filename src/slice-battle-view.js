@@ -1,3 +1,5 @@
+import { createSliceTerrain } from './slice-terrain.js';
+import { paintOperatorVfx } from './slice-vfx.js';
 // ArkZone map-coordinate conversion and read-only battle renderer.
 const invert=(x,max)=>Math.max(0,Math.min(max,x));
 export function pointerToWorld(clientX,clientY,rect,rotation,width=960,height=540){
@@ -10,17 +12,31 @@ function safeAsset(s){return typeof s==='string' && /^[\w-]+(?:\/[\w-]+)*\.(?:pn
 export function assetPath(value){return safeAsset(value)?`${import.meta.env.BASE_URL}${value.startsWith('assets/')?value:value.startsWith('slice/')?'assets/'+value:'assets/slice/'+value}`:'';}
 const oval=(ctx,x,y,rx,ry)=>{ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,2*Math.PI);};
 function circle(ctx,x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);}
-function route(ctx,points){if(!points.length)return;ctx.beginPath();ctx.moveTo(...points[0]);for(const p of points.slice(1))ctx.lineTo(...p);}
+// Verified source sprites: shield, raised barrel, and lantern hand all point screen-right.
+const nativeFacing = Object.freeze({ anchor: 1, beacon: 1, weaver: 1 });
+export function operatorSpriteMirror(operatorId, facing) {
+  return (facing === -1 ? -1 : 1) * (nativeFacing[operatorId] ?? 1);
+}
 const opColors={anchor:'#9be2d4',beacon:'#ffd391',weaver:'#bbdce2'};
 const sprites={};
 function graphic(doc,url){if(!url)return null;if(!sprites[url]){const i=doc.createElement('img');i.decoding='async';i.src=url;sprites[url]=i;}return sprites[url];}
 function good(i){return i?.complete&&i.naturalWidth>0;}
-function icon(ctx,img,x,y,w,h){if(!good(img))return false;const f=Math.min(w/img.naturalWidth,h/img.naturalHeight);const iw=img.naturalWidth*f,ih=img.naturalHeight*f;ctx.drawImage(img,x-iw/2,y-ih,iw,ih);return true;}
+function icon(ctx,img,x,y,w,h,mirror=1){
+ if(!good(img))return false;
+ const fit=Math.min(w/img.naturalWidth,h/img.naturalHeight), iw=img.naturalWidth*fit, ih=img.naturalHeight*fit;
+ // Reflect around the same feet-center on the board; no easing through zero, no movement of ranges or hitboxes.
+ if(mirror === -1){
+   ctx.save();ctx.translate(x,y);ctx.scale(-1,1);
+   ctx.drawImage(img,-iw/2,-ih,iw,ih);ctx.restore();
+ }else ctx.drawImage(img,x-iw/2,y-ih,iw,ih);
+ return true;
+}
 function pulse(ctx,x,y,r,color){circle(ctx,x,y,r);ctx.strokeStyle=color;ctx.stroke();}
 function colorFor(op){return opColors[op]??'#bdedfe';}
 export function createBattleView(canvas,{map,operators,enemies,world,backdrop}){
  const ctx=canvas.getContext('2d'), {width:W,height:H}=world;
  const doc=canvas.ownerDocument;
+ const terrain=createSliceTerrain(doc,{map,world});
  const motion=doc.defaultView.matchMedia('(prefers-reduced-motion: reduce)');
  const defaultBackdrop=new URL('assets/battle-bg.webp',doc.baseURI).href;
  const atlas={
@@ -43,19 +59,8 @@ export function createBattleView(canvas,{map,operators,enemies,world,backdrop}){
   // Keep the deck legible at rest. Tiny chart marks, not an all-over tactical lattice.
   ctx.fillStyle='#c9f3d94e';
   for(let x=48;x<W;x+=48)for(let y=54;y<H;y+=48)ctx.fillRect(x-1,y-1,2,2);
+  terrain.draw(ctx);
   for(const p of map.paths){
-    ctx.lineJoin='round';ctx.lineCap='round';
-    route(ctx,p.points);ctx.strokeStyle='#192924e6';ctx.lineWidth=map.trackWidth+8;ctx.stroke();
-    route(ctx,p.points);ctx.strokeStyle='#c6c8ae99';ctx.lineWidth=map.trackWidth+2;ctx.stroke();
-    route(ctx,p.points);ctx.strokeStyle='#6e7c708f';ctx.lineWidth=map.trackWidth-5;ctx.stroke();
-    route(ctx,p.points);ctx.strokeStyle='#f4dbc58f';ctx.lineWidth=1.5;ctx.setLineDash([3,14]);ctx.stroke();ctx.setLineDash([]);
-    for(let i=0;i<p.points.length-1;i++){
-      const [ax,ay]=p.points[i],[bx,by]=p.points[i+1],dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy);
-      if(L<66)continue;
-      const ux=dx/L,uy=dy/L,x=(ax+bx)/2,y=(ay+by)/2;
-      ctx.beginPath();ctx.moveTo(x-8*ux-6*uy,y-8*uy+6*ux);ctx.lineTo(x+3*ux,y+3*uy);ctx.lineTo(x-8*ux+6*uy,y-8*uy-6*ux);
-      ctx.strokeStyle='#fff4cbba';ctx.lineWidth=2.25;ctx.stroke();
-    }
     const [sx,sy]=p.points[0],x=Math.max(12,Math.min(W-12,sx));
     ctx.fillStyle='#3d2429';ctx.fillRect(x-9,sy-12,18,24);ctx.lineWidth=2;ctx.strokeStyle='#f6b7a4';ctx.strokeRect(x-9,sy-12,18,24);
     ctx.beginPath();ctx.moveTo(x-3,sy-5);ctx.lineTo(x+4,sy);ctx.lineTo(x-3,sy+5);ctx.stroke();
@@ -94,7 +99,7 @@ export function createBattleView(canvas,{map,operators,enemies,world,backdrop}){
   for(const u of s.units){
     ctx.lineWidth=2;oval(ctx,u.x,u.y+6,u.radius+5,7);ctx.fillStyle='#020810a0';ctx.fill();
     if(u.skillRemaining>0){ctx.lineWidth=2.5;pulse(ctx,u.x,u.y,u.radius+10,'#ffd391');}
-    if(!icon(ctx,atlas.ops[u.operatorId],u.x,u.y+10,64,75)){circle(ctx,u.x,u.y,u.radius);ctx.fillStyle=colorFor(u.operatorId);ctx.fill();ctx.strokeStyle='#def6f8';ctx.stroke();ctx.fillStyle='#072133';ctx.font='900 14px system-ui';ctx.fillText(u.operatorId[0].toUpperCase(),u.x,u.y);}
+    if(!icon(ctx,atlas.ops[u.operatorId],u.x,u.y+10,64,75,operatorSpriteMirror(u.operatorId,u.facing))){circle(ctx,u.x,u.y,u.radius);ctx.fillStyle=colorFor(u.operatorId);ctx.fill();ctx.strokeStyle='#def6f8';ctx.stroke();ctx.fillStyle='#072133';ctx.font='900 14px system-ui';ctx.fillText(u.operatorId[0].toUpperCase(),u.x,u.y);}
     if(u.hp<u.maxHp){ctx.fillStyle='#0b1b2a';ctx.fillRect(u.x-20,u.y+11,40,4);ctx.fillStyle='#75e6c3';ctx.fillRect(u.x-20,u.y+11,40*u.hp/u.maxHp,4);}
   }
   for(const en of s.enemies){
@@ -109,10 +114,7 @@ export function createBattleView(canvas,{map,operators,enemies,world,backdrop}){
     ctx.fillStyle=boss?'#ff947b':'#ffc37c';ctx.fillRect(en.x-bw/2,barY,bw*hp,boss?6:4);
     if(boss){ctx.font='800 15px system-ui';ctx.fillStyle='#fff0d6';ctx.fillText(en.phase===2?'HARBORMAW · FURNACE':'HARBORMAW',en.x,barY-10);}
   }
-  if(!motion.matches)for(const e of s.events){
-    if(e.type!=='shot'||!Number.isFinite(e.targetX)||s.time-e.time>.14)continue;
-    ctx.lineWidth=e.skillId?3.5:2;ctx.strokeStyle=e.skillId?'#ffdb91':colorFor(e.operatorId);ctx.beginPath();ctx.moveTo(e.x,e.y);ctx.lineTo(e.targetX,e.targetY);ctx.stroke();
-  }
+  paintOperatorVfx(ctx,s.events,s.time,{reduceMotion:motion.matches,width:W,height:H});
  }
  return {paint};
 }

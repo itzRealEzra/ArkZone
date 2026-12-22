@@ -131,3 +131,55 @@
  .sb-pick strong{font-size:clamp(9px,1.68cqw,11px)}
 }
 @container sb-game (max-width:490px){.sb-pick strong{overflow-wrap:anywhere}}
+
+/* Free the full letterboxed 16:9 width without ever entering physical notches. */
+.ark-layout[data-slice-phase="battle"] {
+ padding-inline-start:max(3px,var(--ark-safe-left,0px));
+ padding-inline-end:max(3px,var(--ark-safe-right,0px));
+}
+@container ark-game (max-height:460px) and (min-width:500px) {
+ .slice-battle {
+  grid-template-columns:minmax(0,1fr) clamp(144px,18.5cqi,168px);
+  grid-template-rows:auto auto minmax(0,1fr);
+ }
+ .sb-header {grid-area:1/1/2/-1;min-height:46px}
+ /* Preserve DOM/keyboard order while placing controls outside the board. */
+ .sb-body {display:contents}
+ .sb-arena {grid-area:2/1/4/2}
+ .sb-intel {
+  grid-area:2/2/3/3;display:grid;justify-items:start;justify-content:stretch;
+  gap:2px;min-height:28px;padding:3px 5px;white-space:normal;
+  border-left:1px solid #658276;border-bottom:1px solid #658276;
+ }
+ .sb-intel strong {line-height:1.06;min-inline-size:0;overflow-wrap:anywhere}
+ .sb-footer {
+  grid-area:3/2/4/3;
+  display:grid;grid-template-columns:minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr) auto auto;
+  align-items:stretch;align-content:end;gap:3px;min-height:0;min-width:0;
+  padding:3px 3px 4px;border-top:0;border-left:1px solid #658276;box-shadow:none;
+ }
+ .sb-report {align-self:center;overflow:auto;min-height:0;min-width:0;}
+ .sb-report p {font-size:.84em}
+ .sb-report small {font-size:.68em;margin-top:3px}
+ .sb-roster {display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:2px}
+ .slice-battle .sb-pick {
+  grid-template-columns:minmax(23px,29%) minmax(0,1fr);
+  min-block-size:44px;width:100%;padding-inline:2px 15px;
+ }
+ .sb-pick img {height:40px}
+ .sb-pick strong {font-size:clamp(10px,1.55cqw,13px);overflow-wrap:normal}
+ .sb-pick small {display:none}
+ .sb-choose {display:flex;gap:2px;justify-content:stretch;min-inline-size:0}
+ .sb-choose button,.slice-battle .sb-choose .sb-skill {
+  flex:1 1 0;min-inline-size:44px;min-width:44px;min-block-size:44px;
+  padding-inline:1px;font-size:clamp(9px,1.28cqw,12px);overflow-wrap:normal;
+ }
+ .sb-paused,.sb-result {grid-area:2/1/4/2;inset:0}
+ .sb-result {z-index:3}
+}
+@container ark-game (max-height:345px) and (min-width:500px) {
+ .sb-intel {min-height:24px;padding-block:2px}
+ .sb-intel span {display:none}
+ .sb-report small {display:none}
+}

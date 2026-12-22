@@ -1,6 +1,6 @@
 {
   "width": 1024,
-  "height": 1050,
+  "height": 1208,
   "layers": [
     {
       "name": "hair_back_main",
@@ -27,6 +27,33 @@
       "y": 52,
       "width": 205,
       "height": 426,
+      "visible": true
+    },
+    {
+      "name": "hips_underpaint",
+      "src": "textures/hips-underpaint.webp",
+      "x": 357,
+      "y": 890,
+      "width": 345,
+      "height": 302,
+      "visible": true
+    },
+    {
+      "name": "glove_r",
+      "src": "textures/glove-r.webp",
+      "x": 252,
+      "y": 1019,
+      "width": 78,
+      "height": 135,
+      "visible": true
+    },
+    {
+      "name": "glove_l",
+      "src": "textures/glove-l.webp",
+      "x": 724,
+      "y": 1018,
+      "width": 82,
+      "height": 137,
       "visible": true
     },
     {
