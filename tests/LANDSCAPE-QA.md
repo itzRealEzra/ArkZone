@@ -1,5 +1,7 @@
 # ArkZone landscape playtest QA
 
+Archived gameplay-era test notes. For the current background-only web release, use [WEB-SHELL-QA.md](WEB-SHELL-QA.md).
+
 Run `node --test tests/battle-simulation.test.mjs` for deterministic simulation coverage. It exercises invalid/duplicate deploys, supply deduction, defeat, reset, and a legal three-wave win at three frame deltas.
 
 For a browser pass, build the game first and serve the output locally, then run:

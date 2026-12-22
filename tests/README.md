@@ -1,3 +1,9 @@
+# ArkZone test suites
+
+- Current background-only web release: [WEB-SHELL-QA.md](WEB-SHELL-QA.md). Run `npm test` against a served build.
+- Battle simulation source regression: `npm run test:unit`. This does not start the web shell.
+- The menus, simulated battles, orientation gate, and rig described below were verified against historical builds. Do not use those UI expectations as the active release check.
+
 # Lobby smoke test
 
 `lobby-smoke.cjs` opens the assembled lobby in real, headless Chromium in two fresh browser contexts: a 1440×900 desktop and a touch-enabled phone viewport that starts at 390×844, verifies the sideways lobby, and rechecks normal landscape. This is Chromium portrait emulation, not a native iOS Safari test.

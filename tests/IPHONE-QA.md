@@ -1,5 +1,7 @@
 # iPhone landscape fit QA
 
+Archived gameplay-era test notes. For the current background-only web release, use [WEB-SHELL-QA.md](WEB-SHELL-QA.md).
+
 The iPhone-width browser test runs against a served production build:
 
 ```sh

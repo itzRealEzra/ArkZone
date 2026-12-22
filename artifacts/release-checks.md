@@ -24,3 +24,8 @@ Public release: https://itzrealezra.github.io/ArkZone/ from main:/docs in https:
 
 - The page draws the full game sideways in a portrait viewport and uses normal orientation in a landscape viewport. It does not touch browser chrome or operating system orientation. Open dialogs retain native focus behavior.
 - Tested the production entry at phone-size viewports in Chromium and Linux WebKit, with Three.js and Canvas 2D paths. Taps reach rotated menus and battle controls, battles stay live through rotation, and the page does not scroll. The smallest phone profile keeps 44 px controls. Physical iPhone Safari was not tested.
+
+## Clean lobby preview
+
+- Removed visible HUD, labels, menus, prototype buttons, and the old Three.js portrait from the active web entry. The background and forced landscape remain; the empty staging area has no interaction. The battle code remains in source, but this lobby cannot launch it.
+- Production checks passed at desktop, iPhone-sized portrait forced landscape, and normal landscape in Chromium and Linux WebKit. Backdrop paints, touch-sized viewports stay fixed, Tab finds no hidden game controls, and the build has no script errors. All seven retained battle simulation tests pass. No physical iPhone was tested.
