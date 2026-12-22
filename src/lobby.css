@@ -12,10 +12,10 @@
     linear-gradient(transparent calc(100% - 1px), #80bbba63 0) right bottom/21px 18px no-repeat;
 }
 .az-showcase {position:absolute;inset-block:0;inset-inline:43% 4%;pointer-events:none;overflow:hidden}
-[data-live2d-stage] > canvas,[data-live2d-stage] > img {
+[data-operator-portrait] > canvas,[data-operator-portrait] > img {
   display:block;position:absolute;inset:0;inline-size:100%;block-size:100%;pointer-events:none;
 }
-[data-live2d-stage] > img {object-fit:contain}
+[data-operator-portrait] > img {object-fit:contain}
 .az-portrait-caption {
   position:absolute;right:clamp(3px,2.8cqi,43px);bottom:clamp(6px,3.5cqh,31px);
   padding:6px 9px;border-right:3px solid #8fceca;pointer-events:none;
@@ -24,10 +24,17 @@
 .az-portrait-caption span,.az-portrait-caption strong {display:block}
 .az-portrait-caption span {color:#9fcec8;font:750 .6rem/1.1 var(--az-mono);letter-spacing:.12em}
 .az-portrait-caption strong {margin-top:2px;font:850 .85rem/1 var(--az-ui);letter-spacing:.02em}
-.ark-layout[data-slice-phase]:not([data-slice-phase="lobby"]) :is(.az-character-halo,.az-portrait-caption,[data-live2d-stage]) {display:none;}
+.ark-layout[data-slice-phase]:not([data-slice-phase="lobby"]) :is(.az-character-halo,.az-portrait-caption,[data-operator-portrait]) {display:none;}
 @container ark-game (max-width:700px) {
   .az-showcase {inset-inline:42% 1%}
   .az-portrait-caption {right:3px;bottom:4px;padding:4px 5px}
   .az-portrait-caption span {font-size:.48rem}
   .az-portrait-caption strong {font-size:.65rem}
+}
+
+.az-portrait-caption {border-right-color:var(--az-lobby-accent,#8fceca)}
+[data-operator-portrait] > img {
+ box-sizing:border-box;
+ padding:clamp(7px,4.2cqh,18px);
+ mix-blend-mode:normal;
 }

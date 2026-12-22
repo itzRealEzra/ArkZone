@@ -1,0 +1,56 @@
+.az-lobby-controls {display:flex;align-items:center;justify-content:space-between;gap:8px;min-inline-size:0}
+.az-lobby-controls .az-launch-count {white-space:normal;overflow-wrap:normal;line-height:1.2}
+.az-flow button.az-open-crew {
+ min-inline-size:clamp(82px,13cqi,146px);flex:none;border-color:#97a7aa9d;background:#12222be8;
+ color:#e6f1e8;font-size:clamp(.72rem,1.35cqi,1rem);text-transform:uppercase;
+}
+.az-flow button.az-open-crew:hover {background:#244050}
+.az-crew .az-flow-scroll {padding-inline:1px}
+.az-crew-layout {
+ display:grid;grid-template-columns:minmax(118px,31%) minmax(0,1fr);height:100%;min-height:min-content;
+ gap:clamp(6px,1.25cqi,18px);min-width:0;
+}
+.az-crew-rail {display:grid;grid-template-rows:repeat(3,minmax(44px,1fr));align-content:start;gap:clamp(4px,1cqi,11px);}
+.az-crew-pick {
+ display:grid;grid-template-columns:clamp(30px,7cqi,81px) 1fr;gap:clamp(4px,1.25cqi,14px);
+ align-items:center;min-block-size:44px;min-width:0;padding:3px 6px;text-align:left;
+ background:#34424b;border:1px solid #8da2aa7a;border-left:4px solid #566b74;color:#ebf0e7;cursor:pointer;
+}
+.az-crew-pick:hover,.az-crew-pick:focus-visible {background:#526775}
+.az-crew-pick[aria-pressed="true"] {background:#eee9dd;border-color:#d3aa69;color:#16262d}
+.az-crew-pick img {width:100%;height:clamp(31px,10cqh,90px);object-fit:contain;align-self:end}
+.az-crew-pick strong,.az-crew-pick small {display:block;line-height:1.13;overflow-wrap:anywhere;}
+.az-crew-pick strong {font:850 clamp(.78rem,1.94cqi,1.42rem)/1.02 var(--az-ui);text-transform:uppercase;}
+.az-crew-pick small {font:700 clamp(.54rem,1.14cqi,.84rem)/1.08 var(--az-mono);margin-top:3px;color:inherit}
+.az-crew-dossier {
+ display:grid;position:relative;grid-template-columns:minmax(0,58%) minmax(0,1fr);
+ min-width:0;min-block-size:0;overflow:hidden;background:#ece7db;color:#15272e;
+ border:1px solid #9ea9a863;isolation:isolate;
+}
+.az-crew-copy {
+ position:relative;z-index:1;display:flex;flex-direction:column;gap:clamp(5px,1.05cqi,13px);
+ padding:clamp(8px,2cqi,25px);min-width:0;border-top:3px solid var(--az-crew-color,#e2ad50);
+}
+.az-crew-copy :is(h2,p){margin:0}
+.az-crew-copy h2 {font:950 clamp(1rem,3.3cqi,3.25rem)/.93 var(--az-ui);text-transform:uppercase;letter-spacing:-.048em;overflow-wrap:anywhere}
+.az-crew-copy p {font-size:clamp(.69rem,1.4cqi,1rem);line-height:1.32;color:#314a51}
+.az-crew-skill {border-inline-start:2px solid #856332;padding-inline-start:6px}
+.az-crew-copy .az-flow-metrics {margin-top:auto;}
+.az-crew-portrait {
+ position:absolute;right:0;inset-block:0;width:42%;height:100%;object-fit:contain;object-position:center bottom;
+ padding:5px;background:radial-gradient(ellipse at 48% 43%,#3c646b,#1a313b 80%);
+ border-left:1px solid #7b92984f;pointer-events:none;
+}
+@container ark-game (max-height:430px){
+ .az-crew-copy {gap:4px;padding:5px;}
+ .az-crew-pick {grid-template-columns:clamp(25px,6.2cqi,40px) 1fr;gap:4px}
+ .az-flow button.az-open-crew {padding-inline:5px}
+ .az-crew .az-flow-tip {display:none}
+}
+@container ark-game (max-width:610px) {
+ .az-lobby-controls {gap:5px;}
+ .az-flow button.az-open-crew {min-inline-size:70px}
+ .az-crew-layout {grid-template-columns:minmax(95px,34%) minmax(0,1fr);}
+ .az-crew-copy p {line-height:1.2;}
+ .az-crew-pick small {font-size:.57rem;}
+}

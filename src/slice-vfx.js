@@ -37,6 +37,23 @@ function mark(ctx,x,y,angle,r,color,alpha,width) {
   const sx=Math.cos(angle)*r,sy=Math.sin(angle)*r;
   segment(ctx,x-sx,y-sy,x+sx,y+sy,color,alpha,width);
 }
+function shard(ctx,x,y,angle,length,width,color,alpha) {
+  const ux=Math.cos(angle),uy=Math.sin(angle),wx=-uy*width,wy=ux*width;
+  ctx.beginPath();
+  ctx.moveTo(x+ux*length,y+uy*length);
+  ctx.lineTo(x+wx,y+wy);
+  ctx.lineTo(x-ux*length*.44,y-uy*length*.44);
+  ctx.lineTo(x-wx*.65,y-wy*.65);
+  ctx.closePath();
+  fill(ctx,color,alpha);
+}
+function spray(ctx,{x,y,angle,t,eventId,color,light,count=5,scale=1}){
+  for(let i=0;i<count;i++){
+    const u=seed(eventId,81+i),v=seed(eventId,103+i),theta=angle+(u-.5)*2.5;
+    const d=4+(8+v*16)*t,px=x+Math.cos(theta)*d,py=y+Math.sin(theta)*d+t*t*3;
+    shard(ctx,px,py,theta,(2.0+v*2.8)*(1-.52*t)*scale,(.6+u*.5)*scale,i%3===0?light:color,fade(t,1.9)*(.64+v*.23));
+  }
+}
 function facing(e) {
   const dx=e.targetX-e.x,dy=e.targetY-e.y,dist=Math.hypot(dx,dy);
   const ux=dist>.01?dx/dist:e.facing<0?-1:1,uy=dist>.01?dy/dist:0;
@@ -58,6 +75,10 @@ function guard(ctx,e,t) {
   }
   const x=e.targetX,y=e.targetY,hot=fade(t,2.8);
   disc(ctx,x,y,3.6,light,hot*.83);
+  // Small deck-impact wedge and loose, warm-colored metal flecks.
+  shard(ctx,x,y,angle,8-4*t,2.4,light,hot*.75);
+  spray(ctx,{x,y,angle,t,eventId:e.id,color:mid,light,count:6});
+
   for(let i=0;i<8;i++){
     const lag=seed(e.id,i)*.10,q=sat((t-lag)/.90), rot=angle+(seed(e.id,i+15)-.50)*2.95;
     const d=2+q*(7+seed(e.id,i+31)*23),len=(8-5*q)*(i%3?.71:1),co=Math.cos(rot),si=Math.sin(rot);
@@ -85,6 +106,14 @@ function lantern(ctx,e,t,charged) {
   disc(ctx,tx,ty,charged?5.1:3.5,light,hot*.84);
   ring(ctx,tx,ty,charged?5+t*20:4+t*11,mid,fade(t)*.66,charged?1.6:1.25);
   if(charged)ring(ctx,tx,ty,9+t*22,dark,fade(t)*.48,1.05);
+  // Contact flare and pin-point tracer particles. The eyes find the target
+  // first; there is no global glow or full-board transition.
+  if(charged){
+    shard(ctx,tx,ty,angle,8.7-4*t,1.5,light,hot*.91);
+    mark(ctx,tx,ty,angle+Math.PI/2,8+t*3,light,hot*.62,1.1);
+  }
+  spray(ctx,{x:tx,y:ty,angle,t,eventId:e.id,color:mid,light,count:charged?5:3,scale:charged?.91:.65});
+
   for(let i=0;i<(charged?7:4);i++){
     const rot=(i/(charged?7:4))*TAU+angle+.19,co=Math.cos(rot),si=Math.sin(rot),d=4+t*(charged?19:12);
     segment(ctx,tx+co*d,ty+si*d,tx+co*(d+5),ty+si*(d+5),light,hot*.73,1.05);
@@ -103,6 +132,7 @@ function inkRing(ctx,x,y,t,primary) {
   ctx.closePath();stroke(ctx,dark,a*.82,6.2);
   stroke(ctx,mid,a*.71,2.45);
   ctx.beginPath();ctx.arc(x,y,r*.68,t*2,t*2+Math.PI*.75);stroke(ctx,light,a*.60,1.15);
+  ctx.beginPath();ctx.arc(x,y,r*.40,Math.PI+t,t+Math.PI*1.74);stroke(ctx,mid,a*.25,.85);
   for(let i=0;i<4;i++){
     const k=(i*.25+.12)*TAU,tx=x+Math.cos(k)*(r+3),ty=y+Math.sin(k)*(r*.8+3);
     disc(ctx,tx,ty,1.6,mid,a*.55);
@@ -117,6 +147,13 @@ function weaver(ctx,e,t,hits) {
   stroke(ctx,dark,link*.71,6);
   stroke(ctx,mid,link*.83,2.5);
   ctx.setLineDash([3,6]);stroke(ctx,light,link*.62,1.1);ctx.setLineDash([]);
+  // Ink motes travel along the exact source-target vector rather than
+  // create a second hit location. Each real recipient gets its own ring.
+  for(let i=0;i<4;i++){
+    const f=sat(t*.72+.13+i*.17),w=Math.sin(f*Math.PI*2)*swirl*.34;
+    const mx=e.x+dx*f-uy*w,my=e.y+dy*f+ux*w;
+    disc(ctx,mx,my,1.1+i*.13,i%2?light:mid,link*(.42+i*.09));
+  }
   const actualSlows=hits.filter(h=>h.slowRemaining>0&&!h.killed);
   for(const hit of actualSlows)inkRing(ctx,hit.x,hit.y,t,hit.enemyId===e.enemyId);
   // A contact glint is still honest if the hit killed rather than slowed.

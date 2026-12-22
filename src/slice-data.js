@@ -7,19 +7,19 @@ export const OPERATORS = {
   anchor: {
     id: 'anchor', name: 'Breakwater', role: 'Guard', description: 'Close-range heavy strikes. Holds under the Harbormaw’s pulse.',
     cost: 10, range: 139, radius: 18, damage: 37, attackInterval: .72, hp: 150, maxCopies: 3,
-    color: '#e9a96f', asset: 'assets/slice/operator-anchor.webp'
+    color: '#e9a96f', starterOwned: true, portrait: 'assets/operators/anchor-portrait-d4442cc6f284.webp', asset: 'assets/operators/anchor-chibi-b929bca98f73.webp'
   },
   beacon: {
     id: 'beacon', name: 'Far Lantern', role: 'Sharpshooter', description: 'Long reach and high single-target damage. Fragile under direct fire.',
     cost: 12, range: 222, radius: 16, damage: 57, attackInterval: 1.14, hp: 80, maxCopies: 3,
-    color: '#86d5ff', asset: 'assets/slice/operator-beacon.webp',
+    color: '#86d5ff', starterOwned: true, portrait: 'assets/operators/beacon-portrait-61013621a528.webp', asset: 'assets/operators/beacon-chibi-e4d3d16fbbce.webp',
     skill: { id: 'keelmark', name: 'Keelmark', description: 'For 5 seconds, precision fire deals 45% more damage.',
       chargeTime: 9, duration: 5, damageMultiplier: 1.45 }
   },
   weaver: {
     id: 'weaver', name: 'Thread Ferry', role: 'Controller', description: 'Splashes damage and slows crowds inside the impact circle.',
     cost: 13, range: 171, radius: 17, damage: 20, attackInterval: 1.22, hp: 105, maxCopies: 3,
-    splash: 59, slowFactor: .57, slowTime: .92, color: '#bf9cff', asset: 'assets/slice/operator-weaver.webp'
+    splash: 59, slowFactor: .57, slowTime: .92, color: '#bf9cff', starterOwned: true, portrait: 'assets/operators/weaver-portrait-60048a508ba0.webp', asset: 'assets/operators/weaver-chibi-c1daa4482216.webp'
   }
 };
 export const ENEMIES = {

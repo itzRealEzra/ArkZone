@@ -1,6 +1,7 @@
 import { WORLD, MAPS, DIFFICULTIES, OPERATORS, ENEMIES } from './slice-data.js';
 
 const STEP = 1 / 60;
+export const SLICE_WAVE_TIMING = Object.freeze({ initial:12, intermission:7 });
 const FACING_DEADBAND = 6;
 const EPS = 1e-8;
 const range2 = (x, y, u, v) => (x-u)**2 + (y-v)**2;
@@ -68,10 +69,12 @@ export function createSliceBattle({ mapId='harbor', difficultyId='standard', ros
     dp:tuning.startDp,maxDp:tuning.maxDp,dpRate:tuning.dpRate,
     integrity:tuning.maxIntegrity,maxIntegrity:tuning.maxIntegrity,unitCap:tuning.unitCap,
     wave:1,totalWaves:map.waves.length,waveSpawned:0,waveTotal:0,
+    prepRemaining:SLICE_WAVE_TIMING.initial,prepDuration:SLICE_WAVE_TIMING.initial,
     units:[],enemies:[],events:[],time:0,telegraph:null,outcomeReason:null,
     stats:{ kills:0, leaks:0, spent:0, retreats:0, bossPhaseSeen:0, defeatedBoss:false }
   };
   let nextId=1,nextEvent=1,accumulator=0,stepCounter=0,waveTime=0,queue=[];
+  let prepSteps=Math.round(SLICE_WAVE_TIMING.initial/STEP);
   const recentLimit=100;
   function event(type, payload={}) {
     state.events.push({ id:nextEvent++, type, time:state.time, ...payload });
@@ -152,16 +155,23 @@ export function createSliceBattle({ mapId='harbor', difficultyId='standard', ros
       u.skillCharge=Math.min(1,u.skillCharge+STEP/op.skill.chargeTime);
     }
   }
-  function startWave() {
-    if(state.phase!=='prepare') return reject('phase','The next wave cannot start yet.');
+  function beginWave() {
     queue=[...waveQueues[state.wave-1]];
     waveTime=0;
-    accumulator=0;
+    prepSteps=0;
+    state.prepRemaining=0;
+    state.prepDuration=0;
     state.waveSpawned=0;
     state.waveTotal=queue.length;
     state.phase='wave';
     event('wave-start',{ wave:state.wave,count:queue.length });
     return { ok:true,wave:state.wave };
+  }
+  // Compatibility for deterministic scripts. The game does not call this or require a button.
+  function startWave() {
+    if(state.phase!=='prepare') return reject('phase','The next wave cannot start yet.');
+    accumulator=0;
+    return beginWave();
   }
   function spawn(entry) {
     const spec=ENEMIES[entry.type], route=paths[entry.route];
@@ -321,6 +331,9 @@ export function createSliceBattle({ mapId='harbor', difficultyId='standard', ros
     if(state.wave>=state.totalWaves) { outcome('won','quay-secured'); return; }
     state.phase='prepare';
     state.wave++;
+    prepSteps=Math.round(SLICE_WAVE_TIMING.intermission/STEP);
+    state.prepDuration=SLICE_WAVE_TIMING.intermission;
+    state.prepRemaining=SLICE_WAVE_TIMING.intermission;
     state.waveSpawned=0;
     state.waveTotal=0;
     state.dp=fixed(Math.min(state.maxDp,state.dp+tuning.breakDp));
@@ -329,15 +342,19 @@ export function createSliceBattle({ mapId='harbor', difficultyId='standard', ros
       u.skillRemaining=0;
     }
   }
+  const live=()=>state.phase==='prepare'||state.phase==='wave';
   function tick(dt) {
-    if(state.phase!=='wave'||!Number.isFinite(dt)||dt<=0) return state;
-    // RAF clients should pass seconds; prevent a suspended tab from fast-forwarding the defense.
+    if(!live()||!Number.isFinite(dt)||dt<=0) return state;
+    // Preserve fractional time across auto wave transitions; do not bank hidden-tab time.
     accumulator+=Math.min(dt,1);
-    while(accumulator+EPS>=STEP && state.phase==='wave') {
+    while(accumulator+EPS>=STEP && live()) {
       accumulator-=STEP;
-      step();
+      if(state.phase==='prepare') {
+        if(--prepSteps===0) beginWave();
+        else state.prepRemaining=fixed(prepSteps*STEP);
+      } else step();
     }
-    if(state.phase!=='wave') accumulator=0;
+    if(!live()) accumulator=0;
     return state;
   }
   return { state,placement,deploy,retreat,previewWave,activateSkill,startWave,tick };

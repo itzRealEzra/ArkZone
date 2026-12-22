@@ -1,5 +1,7 @@
 import { WORLD, MAPS, DIFFICULTIES, OPERATORS } from './slice-data.js';
 import { mountSliceBattle } from './slice-battle.js';
+import { createLobbyOperatorPreference, localPreferenceStorage } from './lobby-operator.js';
+import { operatorRosterMarkup } from './operator-roster-view.js';
 import './slice-flow.css';
 
 const steps = ['roster','map','difficulty'];
@@ -30,8 +32,8 @@ function mapChart(map) {
     </svg>`;
 }
 
-function rosterMarkup(chosen) {
-  return Object.values(OPERATORS).map((o,i) => `<button class="az-flow-card az-flow-operator" type="button" data-choice="operator" data-id="${html(o.id)}" aria-pressed="${chosen.has(o.id)}">
+function rosterMarkup(chosen, owned) {
+  return owned.map(id=>OPERATORS[id]).map((o,i) => `<button class="az-flow-card az-flow-operator" type="button" data-choice="operator" data-id="${html(o.id)}" aria-pressed="${chosen.has(o.id)}">
     <span class="az-operator-head"><img src="${art(o.asset)}" alt="" draggable="false"><span class="az-operator-headtext">
       <span class="az-flow-kind">${opNumber(i)} / ${html(signals[o.id] || o.role)}</span>
       <strong>${html(o.name)}</strong><span class="az-flow-role">${html(o.role)}</span>
@@ -68,22 +70,24 @@ function difficultyMarkup(chosen) {
 }
 
 /** Scope all flow and battle interaction to the persistent logical landscape lobby. */
-export function mountSliceFlow(app, { mountBattle = mountSliceBattle } = {}) {
+export function mountSliceFlow(app, { mountBattle = mountSliceBattle, lobbyProfile, onLobbyOperator = () => {} } = {}) {
   const lobby = app?.querySelector('.az-lobby');
   const layout = app?.querySelector('.ark-layout');
   if (!lobby || !layout) throw new Error('ArkZone lobby shell is missing');
-  const current = document.createElement('div');
+  const doc=app.ownerDocument;
+  const profile=lobbyProfile ?? createLobbyOperatorPreference(localPreferenceStorage(doc.defaultView));
+  const current = doc.createElement('div');
   current.className = 'az-flow';
   lobby.append(current);
   const state = {
-    phase:'lobby', roster:new Set(Object.keys(OPERATORS)),
+    phase:'lobby', roster:new Set(profile.ids), previewID:profile.id,
     mapId:lookup(MAPS,'harbor') ? 'harbor' : Object.keys(MAPS)[0],
     difficultyId:lookup(DIFFICULTIES,'standard') ? 'standard' : Object.keys(DIFFICULTIES)[0]
   };
   let battle;
   let battleRun = 0;
   const dismissBattle = () => { battleRun++; battle?.dispose?.(); battle = undefined; };
-  const rosterIds = () => Object.keys(OPERATORS).filter(id => state.roster.has(id));
+  const rosterIds = () => profile.ids.filter(id => state.roster.has(id));
 
   function stateScreen(phase, moveFocus = false) {
     dismissBattle();
@@ -91,7 +95,7 @@ export function mountSliceFlow(app, { mountBattle = mountSliceBattle } = {}) {
     layout.dataset.slicePhase = phase;
     lobby.setAttribute('aria-label', phase === 'battle' ? 'ArkZone battle' : 'ArkZone lobby');
     const contextLabel = layout.querySelector('[data-command-context]');
-    if (contextLabel) contextLabel.textContent = phase === 'lobby' ? 'COMMAND DECK' : 'MISSION PREPARATION';
+    if (contextLabel) contextLabel.textContent = phase === 'lobby' ? 'COMMAND DECK' : phase === 'operators' ? 'PERSONNEL FILES' : 'MISSION PREPARATION';
     if (phase === 'lobby') {
       current.innerHTML = `<section class="az-flow-launch" aria-label="Start a defense">
         <span class="az-flow-kicker">Field command / Coastal defense</span>
@@ -100,9 +104,14 @@ export function mountSliceFlow(app, { mountBattle = mountSliceBattle } = {}) {
           <span class="az-action-serial" aria-hidden="true">01</span>
           <span class="az-action-label"><strong>Play</strong><span>Field operations</span></span><i aria-hidden="true"></i>
         </button>
-        <p class="az-launch-count">${Object.keys(MAPS).length} maps · ${Object.keys(OPERATORS).length} playable operators</p>
+        <div class="az-lobby-controls"><p class="az-launch-count">${Object.keys(MAPS).length} maps · ${profile.ids.length} operators</p><button type="button" class="az-flow-secondary az-open-crew" data-flow="operators">Operators</button></div>
       </section>`;
       if (moveFocus) current.querySelector('button').focus({preventScroll:true});
+      return;
+    }
+    if (phase === 'operators') {
+      current.innerHTML = operatorRosterMarkup(profile,state.previewID,doc);
+      if (moveFocus) current.querySelector('#az-crew-title').focus({preventScroll:true});
       return;
     }
     if (phase === 'battle') {
@@ -130,7 +139,7 @@ export function mountSliceFlow(app, { mountBattle = mountSliceBattle } = {}) {
     const next = {roster:'Choose map',map:'Set difficulty',difficulty:'Start battle'}[phase];
     const context = phase === 'roster' ? `${state.roster.size} selected` :
       phase === 'map' ? `${state.roster.size} operators ready` : MAPS[state.mapId]?.name;
-    const details = phase === 'roster' ? rosterMarkup(state.roster) :
+    const details = phase === 'roster' ? rosterMarkup(state.roster,profile.ids) :
       phase === 'map' ? mapMarkup(state.mapId) : difficultyMarkup(state.difficultyId);
     current.innerHTML = `<section class="az-flow-setup" aria-labelledby="az-flow-title">
         <header class="az-flow-head">
@@ -157,6 +166,11 @@ export function mountSliceFlow(app, { mountBattle = mountSliceBattle } = {}) {
     if (!b || !current.contains(b) || b.disabled) return;
     const action = b.dataset.flow;
     if (action === 'play' && state.phase === 'lobby') { stateScreen('roster',true); return; }
+    if (action === 'operators' && state.phase === 'lobby') { state.previewID=profile.id;stateScreen('operators',true);return; }
+    if (action === 'back-operators' && state.phase === 'operators') { stateScreen('lobby',true);return; }
+    if (action === 'apply-lobby-operator' && state.phase === 'operators' && profile.select(state.previewID)) {
+      onLobbyOperator(profile.operator);stateScreen('lobby',true);return;
+    }
     if (action === 'back-battle' && state.phase === 'battle') { stateScreen('difficulty',true); return; }
     if (action === 'back' && steps.includes(state.phase)) {
       stateScreen(steps[steps.indexOf(state.phase) - 1] || 'lobby',true); return;
@@ -166,7 +180,13 @@ export function mountSliceFlow(app, { mountBattle = mountSliceBattle } = {}) {
       stateScreen(steps[steps.indexOf(state.phase) + 1] || 'battle',true); return;
     }
     const {choice,id} = b.dataset;
-    if (state.phase === 'roster' && choice === 'operator' && lookup(OPERATORS,id)) {
+    if (state.phase === 'operators' && choice === 'lobby-operator' && profile.owns(id)) {
+      state.previewID=id;
+      stateScreen('operators');
+      current.querySelector('[data-choice="lobby-operator"][aria-pressed="true"]')?.focus({preventScroll:true});
+      return;
+    }
+    if (state.phase === 'roster' && choice === 'operator' && profile.owns(id)) {
       if (state.roster.has(id)) state.roster.delete(id); else state.roster.add(id);
       b.setAttribute('aria-pressed', String(state.roster.has(id)));
       current.querySelector('[data-flow-context]').textContent = `${state.roster.size} selected`;
@@ -181,6 +201,7 @@ export function mountSliceFlow(app, { mountBattle = mountSliceBattle } = {}) {
   }
   current.addEventListener('click',onClick);
   stateScreen('lobby');
+  onLobbyOperator(profile.operator);
 
   return { dispose() {
     dismissBattle();

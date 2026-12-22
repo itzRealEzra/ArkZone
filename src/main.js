@@ -1,7 +1,7 @@
 import './app.css';
 import { header, footer } from './header.js';
 import { lobby } from './lobby.js';
-import { startTidewatch } from './tidewatch-entry.js';
+import { createOperatorLobbyDisplay } from './operator-lobby-entry.js';
 import { mountSliceFlow } from './slice-flow.js';
 import './iphone-viewport.css';
 import './iphone-lobby.css';
@@ -14,9 +14,8 @@ app.innerHTML = `
     <div class="ark-layout">${header()}${lobby()}${footer()}</div>
   </div>`;
 
-startTidewatch(app.querySelector('[data-live2d-stage]'));
-
-mountSliceFlow(app);
+const showOperator = createOperatorLobbyDisplay(app);
+mountSliceFlow(app,{onLobbyOperator:showOperator});
 
 // Resolve the generated background from the displayed project base (including GitHub Pages subpaths).
 const commandArt = new Image();

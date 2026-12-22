@@ -1,5 +1,6 @@
 import { createSliceTerrain } from './slice-terrain.js';
 import { paintOperatorVfx } from './slice-vfx.js';
+import { makeOperatorPoseSampler, paintOperatorBody } from './slice-operator-anim.js';
 // ArkZone map-coordinate conversion and read-only battle renderer.
 const invert=(x,max)=>Math.max(0,Math.min(max,x));
 export function pointerToWorld(clientX,clientY,rect,rotation,width=960,height=540){
@@ -91,15 +92,22 @@ export function createBattleView(canvas,{map,operators,enemies,world,backdrop}){
     ctx.globalAlpha=valid?.72:.35;
     icon(ctx,atlas.ops[op.id],preview.x,preview.y+8,66,75);
     ctx.globalAlpha=1;
+    if(preview.pinned&&valid){
+      ctx.strokeStyle='#e0fff2';ctx.lineWidth=1.8;
+      for(const angle of [Math.PI*.11,Math.PI*1.11]){
+        ctx.beginPath();ctx.arc(preview.x,preview.y,op.radius+7,angle,angle+Math.PI*.58);ctx.stroke();
+      }
+    }
     circle(ctx,preview.x,preview.y,3);ctx.fillStyle=valid?'#e2fffb':'#ffe4dd';ctx.fill();
     if(!valid){ctx.beginPath();ctx.moveTo(preview.x-9,preview.y-9);ctx.lineTo(preview.x+9,preview.y+9);ctx.moveTo(preview.x+9,preview.y-9);ctx.lineTo(preview.x-9,preview.y+9);ctx.strokeStyle='#fff1ef';ctx.lineWidth=2;ctx.stroke();}
   }else if(cursor){
     ctx.strokeStyle='#d1eceba0';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cursor.x-6,cursor.y);ctx.lineTo(cursor.x+6,cursor.y);ctx.moveTo(cursor.x,cursor.y-6);ctx.lineTo(cursor.x,cursor.y+6);ctx.stroke();
   }
+  const poseFor=makeOperatorPoseSampler(s.events,s.time,motion.matches);
   for(const u of s.units){
     ctx.lineWidth=2;oval(ctx,u.x,u.y+6,u.radius+5,7);ctx.fillStyle='#020810a0';ctx.fill();
     if(u.skillRemaining>0){ctx.lineWidth=2.5;pulse(ctx,u.x,u.y,u.radius+10,'#ffd391');}
-    if(!icon(ctx,atlas.ops[u.operatorId],u.x,u.y+10,64,75,operatorSpriteMirror(u.operatorId,u.facing))){circle(ctx,u.x,u.y,u.radius);ctx.fillStyle=colorFor(u.operatorId);ctx.fill();ctx.strokeStyle='#def6f8';ctx.stroke();ctx.fillStyle='#072133';ctx.font='900 14px system-ui';ctx.fillText(u.operatorId[0].toUpperCase(),u.x,u.y);}
+    if(!paintOperatorBody(ctx,atlas.ops[u.operatorId],u,{footY:u.y+10,width:64,height:75,pose:poseFor(u),mirror:operatorSpriteMirror(u.operatorId,u.facing)})){circle(ctx,u.x,u.y,u.radius);ctx.fillStyle=colorFor(u.operatorId);ctx.fill();ctx.strokeStyle='#def6f8';ctx.stroke();ctx.fillStyle='#072133';ctx.font='900 14px system-ui';ctx.fillText(u.operatorId[0].toUpperCase(),u.x,u.y);}
     if(u.hp<u.maxHp){ctx.fillStyle='#0b1b2a';ctx.fillRect(u.x-20,u.y+11,40,4);ctx.fillStyle='#75e6c3';ctx.fillRect(u.x-20,u.y+11,40*u.hp/u.maxHp,4);}
   }
   for(const en of s.enemies){
